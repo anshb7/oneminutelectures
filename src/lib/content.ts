@@ -1,0 +1,127 @@
+import "server-only";
+import { cache } from "react";
+import { validateLectures } from "./validate";
+import { FEATURED_SLUG, IS_PREVIEW, TOPIC_INTROS } from "./site";
+import type { Lecture, LectureSummary, Source, Topic } from "./types";
+import { slugify } from "./utils";
+
+/** The content API (content-gen/src/omlgen/api.py). */
+const API_URL = (process.env.API_URL || "http://localhost:8000").replace(/\/$/, "");
+
+/**
+ * Every page reads lectures from the API. `cache` makes all calls within one page render share a
+ * single request. Preview shows drafts and published lectures; production shows published only.
+ */
+const getLectures = cache(async (): Promise<Lecture[]> => {
+  const url = `${API_URL}/lectures${IS_PREVIEW ? "" : "?status=published"}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Content API returned ${res.status} for ${url}`);
+  return validateLectures(await res.json());
+});
+
+export async function getAllLectures(): Promise<Lecture[]> {
+  return getLectures();
+}
+
+export async function getLecture(slug: string): Promise<Lecture | undefined> {
+  return (await getLectures()).find((l) => l.slug === slug);
+}
+
+export async function getFeaturedLecture(): Promise<Lecture | undefined> {
+  const lectures = await getLectures();
+  return lectures.find((l) => l.slug === FEATURED_SLUG) ?? lectures[0];
+}
+
+/** A lecture may be indexed only when the site is in production mode AND the lecture is published. */
+export function isIndexable(lecture: Lecture): boolean {
+  return !IS_PREVIEW && lecture.status === "published";
+}
+
+export function toSummary(l: Lecture): LectureSummary {
+  return {
+    slug: l.slug,
+    title: l.title,
+    subtitle: l.subtitle,
+    hook: l.hook,
+    company: l.company,
+    category: l.category,
+    categorySlug: slugify(l.category),
+    tags: l.tags,
+    related_concepts: l.related_concepts,
+    reading_time_minutes: l.reading_time_minutes,
+    status: l.status,
+  };
+}
+
+export async function getAllSummaries(): Promise<LectureSummary[]> {
+  return (await getLectures()).map(toSummary);
+}
+
+/* ---------- Topics (derived from categories that actually have content) ---------- */
+
+export async function getTopics(): Promise<Topic[]> {
+  const map = new Map<string, Topic>();
+  for (const l of await getLectures()) {
+    const slug = slugify(l.category);
+    if (!map.has(slug)) map.set(slug, { slug, name: l.category, lectures: [] });
+    map.get(slug)!.lectures.push(l);
+  }
+  return [...map.values()];
+}
+
+export async function getTopic(slug: string): Promise<Topic | undefined> {
+  return (await getTopics()).find((t) => t.slug === slug);
+}
+
+export function getTopicIntro(name: string): string {
+  return TOPIC_INTROS[name] ?? `Stories about ${name.toLowerCase()}.`;
+}
+
+/* ---------- Sources ---------- */
+
+export interface NumberedSource extends Source {
+  n: number;
+}
+
+/** Sources numbered in the order the lecture lists them, so inline markers are stable. */
+export function numberSources(l: Lecture): NumberedSource[] {
+  return l.sources.map((s, i) => ({ ...s, n: i + 1 }));
+}
+
+/* ---------- Related concepts and lectures ---------- */
+
+export interface ResolvedConcept {
+  concept: string;
+  /** Other lectures that list this concept among their tags or related concepts. */
+  lectures: Pick<Lecture, "slug" | "title" | "company">[];
+}
+
+const conceptsOf = (l: Lecture) => new Set([...l.tags, ...l.related_concepts]);
+
+export async function resolveConcepts(l: Lecture): Promise<ResolvedConcept[]> {
+  const lectures = await getLectures();
+  return l.related_concepts.map((concept) => ({
+    concept,
+    lectures: lectures
+      .filter((o) => o.slug !== l.slug && conceptsOf(o).has(concept))
+      .map(({ slug, title, company }) => ({ slug, title, company })),
+  }));
+}
+
+/** Other lectures ranked by number of shared concepts (only those sharing at least one). */
+export async function getRelatedLectures(l: Lecture): Promise<{ lecture: Lecture; shared: string[] }[]> {
+  const mine = conceptsOf(l);
+  return (await getLectures())
+    .filter((o) => o.slug !== l.slug)
+    .map((o) => ({ lecture: o, shared: [...conceptsOf(o)].filter((c) => mine.has(c)) }))
+    .filter((r) => r.shared.length > 0)
+    .sort((a, b) => b.shared.length - a.shared.length);
+}
+
+/** The lecture after this one (wrapping around), or undefined when there is no other lecture. */
+export async function getNextLecture(l: Lecture): Promise<Lecture | undefined> {
+  const lectures = await getLectures();
+  if (lectures.length < 2) return undefined;
+  const i = lectures.findIndex((o) => o.slug === l.slug);
+  return lectures[(i + 1) % lectures.length];
+}

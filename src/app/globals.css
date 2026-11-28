@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f6f1e7;
+  --color-paper-2: #efe8da;
+  --color-paper-3: #e6ddcb;
+  --color-ink: #1c1b19;
+  --color-ink-2: #45423c;
+  --color-ink-3: #6b665c;
+  --color-rule: #d8cfbd;
+  --color-accent: #a8361b;
+  --color-accent-soft: #f1ddd2;
+
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-rise: rise 420ms var(--ease-out-soft) both;
+  --animate-fade: fade 300ms ease-out both;
+  --animate-nudge-x: nudge-x 1.6s var(--ease-out-soft) infinite;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes nudge-x {
+    0%, 60%, 100% { transform: none; }
+    30% { transform: translateX(4px); }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(5rem + env(safe-area-inset-top));
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* No 300ms double-tap-zoom wait on taps. */
+  a, button, [role="tab"], label, summary { touch-action: manipulation; }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  a { text-underline-offset: 0.2em; }
+}
+
+@layer components {
+  /* Long-form reading typography. */
+  .article-body {
+    font-family: var(--font-serif);
+    font-size: 1.1875rem;
+    line-height: 1.72;
+    color: var(--color-ink);
+    font-optical-sizing: auto;
+  }
+  @media (min-width: 768px) {
+    .article-body { font-size: 1.25rem; }
+  }
+  .article-body p + p { margin-top: 1.15em; }
+
+  .dropcap::first-letter {
+    float: left;
+    font-family: var(--font-serif);
+    font-size: 3.6em;
+    line-height: 0.82;
+    padding: 0.08em 0.1em 0 0;
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 450;
+    letter-spacing: -0.02em;
+    line-height: 1.04;
+    font-optical-sizing: auto;
+    text-wrap: balance;
+  }
+
+  .link-underline {
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color 150ms;
+  }
+  .link-underline:hover { text-decoration-color: currentColor; }
+
+  /* Touch feedback: a quick press-in on tap, so buttons feel physical on phones. */
+  .pressable {
+    transition: transform 140ms var(--ease-out-soft), opacity 140ms;
+  }
+  .pressable:active { transform: scale(0.96); }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  .paper-grain {
+    background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 6%, transparent) 0.6px, transparent 0.6px);
+    background-size: 4px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

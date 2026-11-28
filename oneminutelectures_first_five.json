@@ -1,0 +1,950 @@
+{
+  "schema_version": "1.0",
+  "collection": "oneminutelectures-launch",
+  "editorial_policy": {
+    "status": "draft_pending_human_review",
+    "citations": "source_ids refer to sources within each lecture; inline evidence mapping is not independent factual verification",
+    "depth_notes": "Five-minute and deep-dive word counts are currently shorter than their target durations; use as structured first drafts, expand during editorial pass",
+    "publication": "Do not publish before checking supporting passages, image rights and case-study nuance"
+  },
+  "lectures": [
+    {
+      "id": "netflix-vs-blockbuster",
+      "slug": "netflix-vs-blockbuster",
+      "type": "case_study",
+      "status": "draft",
+      "editorial_review": "required",
+      "title": "How Netflix challenged Blockbuster—and reinvented itself",
+      "subtitle": "The harder choice was not beating video stores. It was preparing to replace DVDs.",
+      "company": "Netflix",
+      "category": "Business & Strategy",
+      "tags": [
+        "business-model-innovation",
+        "cannibalization",
+        "switching-costs",
+        "vertical-integration"
+      ],
+      "hook": "What would you do if the technology threatening your business could also destroy your most profitable product?",
+      "reading_time_minutes": {
+        "one_minute": 1,
+        "five_minute": 5,
+        "deep_dive": 10
+      },
+      "one_minute": {
+        "hook": "Netflix did not begin as a streaming service. It mailed DVDs.",
+        "story": "Netflix began operations in 1998 with a DVD-by-mail model. Subscribers chose films online and returned them using prepaid envelopes, removing the need to visit a rental store. Blockbuster, meanwhile, had a huge physical retail footprint—and was not blind to the threat: it launched its own online subscription service in 2004. Netflix introduced streaming in 2007, initially alongside DVDs, and later invested in exclusive programming. By 2013, original series such as House of Cards were a meaningful strategic bet. Blockbuster also experimented with online and store-linked subscriptions, but physical-store economics, competitive pressures and financial constraints made its transition difficult. The result is not a simple story of one company seeing the future and another refusing to. It is a lesson in adapting a business model while the old one still generates revenue.",
+        "case_study": "In its 2003 filing, Blockbuster described plans for an online rental service; in 2006, Netflix described the launch of instant viewing in 2007.",
+        "takeaway": "Disruption is as much about reallocating capital and changing incentives as recognizing new technology.",
+        "source_ids": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "estimated_word_count": 131
+      },
+      "five_minute": {
+        "sections": [
+          {
+            "heading": "The old bargain",
+            "body": "Traditional rental chains offered immediate access to a limited neighborhood collection. Their economics depended on store leases, local inventory, staffing and repeat trips. Netflix traded instant pickup for broad online selection, mailed delivery and a subscription relationship. The better offer was not simply a new website; it reorganized how customers discovered, paid for and received movies.",
+            "source_ids": [
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "heading": "The incumbent fought back",
+            "body": "Blockbuster was not oblivious. Its own filings discussed plans for online subscriptions, and it launched an online service in 2004. Later it connected online DVD rentals with in-store exchanges through Total Access. This matters because popular retellings often imply it made no digital investments. The actual question is why adaptation was so difficult while defending thousands of physical stores and dealing with expensive competitive pressure.",
+            "source_ids": [
+              "n2",
+              "n3"
+            ]
+          },
+          {
+            "heading": "Netflix had to disrupt itself too",
+            "body": "In January 2007 Netflix began offering internet viewing to subscribers. At first streaming complemented DVDs; broadband access, device support and licensing economics still constrained it. Over time, Netflix increasingly prioritized streaming even though DVD-by-mail had built its customer base. A business that refuses to cannibalize its original model may leave that task to someone else.",
+            "source_ids": [
+              "n1",
+              "n5"
+            ]
+          },
+          {
+            "heading": "From distribution to exclusive content",
+            "body": "Streaming reduced physical delivery costs but introduced a new dependency: access to attractive licensed films and television. Netflix began commissioning and distributing exclusive originals; its 2013 shareholder communication explained the value of distinctive shows for attracting and retaining subscribers. House of Cards was an important high-profile example, though it was not Netflix’s first original series.",
+            "source_ids": [
+              "n4",
+              "n5"
+            ]
+          },
+          {
+            "heading": "What actually explains the outcome?",
+            "body": "The outcome depended on multiple factors: delivery convenience, changing consumer habits, the timing of broadband and connected devices, competition, financing and management decisions. Blockbuster’s difficulties cannot be reduced to one rejected proposal or a single failure to notice streaming. Netflix’s own transformation required costly bets with uncertain payoffs.",
+            "source_ids": [
+              "n2",
+              "n3",
+              "n5"
+            ]
+          }
+        ],
+        "estimated_word_count": 279
+      },
+      "deep_dive": {
+        "sections": [
+          {
+            "heading": "Unit economics and asset commitments",
+            "body": "Physical rental stores incurred location costs and needed inventory distributed across neighborhoods. DVD-by-mail traded store costs for centralized fulfillment, postage and queue management. Streaming moved delivery toward network infrastructure, device compatibility and content licensing. Comparing these models means analyzing the variable cost per view, customer acquisition, churn, fixed commitments and the value of convenience—not assuming one is automatically cheaper in every period.",
+            "source_ids": [
+              "n1",
+              "n3",
+              "n5"
+            ]
+          },
+          {
+            "heading": "The innovator’s dilemma, with caveats",
+            "body": "Incumbents often have rational reasons to defend profitable customers, assets and contracts. Those reasons can make emerging products look unattractive initially. But the theory should not substitute for the historical record: Blockbuster did experiment with online channels. Its predicament was an organizational, financial and operational transition problem, not simply a refusal to innovate.",
+            "source_ids": [
+              "n2",
+              "n3"
+            ]
+          },
+          {
+            "heading": "The counterfactual",
+            "body": "Would Blockbuster have survived if it shifted investments earlier? Possibly, but no historical source proves that one choice would have guaranteed success. Subscription price wars, debt obligations, store economics and the emergence of streaming would still have posed major challenges. A strong case study separates observable decisions from speculation.",
+            "source_ids": [
+              "n2",
+              "n3"
+            ]
+          }
+        ],
+        "estimated_word_count": 164
+      },
+      "decision_room": {
+        "setup": "It is 2004. You run a large DVD rental chain with thousands of stores. Online subscriptions are growing, but stores still serve many customers.",
+        "question": "Where do you place your next major investment?",
+        "options": [
+          {
+            "id": "stores",
+            "label": "Optimize stores and defend store revenue",
+            "tradeoff": "Protect near-term cash flow and familiar customers; risk reinforcing fixed-cost assets."
+          },
+          {
+            "id": "online",
+            "label": "Scale online DVD subscriptions aggressively",
+            "tradeoff": "Compete directly with emerging challengers; accept acquisition and delivery costs."
+          },
+          {
+            "id": "streaming",
+            "label": "Experiment early with internet delivery",
+            "tradeoff": "Build future capability despite limited broadband adoption and uncertain content rights."
+          }
+        ],
+        "reveal": "Blockbuster pursued online rentals and store-linked options; Netflix also spent years bridging DVD subscriptions and streaming. The challenge was sequencing difficult investments, not choosing an obviously correct button.",
+        "historical_or_simulated": "hypothetical"
+      },
+      "key_takeaways": [
+        "A better distribution model changes customer behavior, not just delivery technology.",
+        "Incumbents can see disruption coming and still struggle to reallocate resources.",
+        "The winning strategy in hindsight may have been uncertain at the time."
+      ],
+      "related_concepts": [
+        "business-model-innovation",
+        "cannibalization",
+        "switching-costs",
+        "vertical-integration"
+      ],
+      "sources": [
+        {
+          "id": "n1",
+          "title": "Netflix 2006 Form 10-K",
+          "publisher": "Netflix / SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1065280/000119312507042689/d10k.htm",
+          "year": 2007
+        },
+        {
+          "id": "n2",
+          "title": "Blockbuster 2003 Form 10-K",
+          "publisher": "Blockbuster / SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1085734/000119312504041361/d10k.htm",
+          "year": 2004
+        },
+        {
+          "id": "n3",
+          "title": "Blockbuster 2006 Form 10-K",
+          "publisher": "Blockbuster / SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1085734/000119312507044360/d10k.htm",
+          "year": 2007
+        },
+        {
+          "id": "n4",
+          "title": "Netflix 2013 shareholder letter",
+          "publisher": "Netflix / SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528013000005/nflx-0123112xex991.htm",
+          "year": 2013
+        },
+        {
+          "id": "n5",
+          "title": "Netflix 2013 Form 10-K",
+          "publisher": "Netflix / SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528014000006/nflx10k2013.htm",
+          "year": 2014
+        }
+      ],
+      "editorial_notes": [
+        "Avoid the claim that Blockbuster ignored online rentals; it launched a competing service in 2004. Do not claim House of Cards was Netflix’s first original series."
+      ],
+      "published_at": null,
+      "research_verified_on": "2026-11-24"
+    },
+    {
+      "id": "nvidia-cuda-ecosystem",
+      "slug": "nvidia-cuda-ecosystem",
+      "type": "case_study",
+      "status": "draft",
+      "editorial_review": "required",
+      "title": "Why Nvidia’s biggest advantage is not just its chips",
+      "subtitle": "A programming platform helped turn a graphics-chip company into the backbone of AI computing.",
+      "company": "Nvidia",
+      "category": "Technology & Strategy",
+      "tags": [
+        "platform-economics",
+        "switching-costs",
+        "network-effects",
+        "total-cost-of-ownership"
+      ],
+      "hook": "Could a faster rival chip win if switching required retraining developers and rewriting software?",
+      "reading_time_minutes": {
+        "one_minute": 1,
+        "five_minute": 5,
+        "deep_dive": 10
+      },
+      "one_minute": {
+        "hook": "In AI computing, hardware speed is only half the story.",
+        "story": "Nvidia introduced CUDA in 2006, giving programmers a way to use its GPUs for general-purpose parallel computing. That decision made GPUs more useful to scientists, engineers and, later, AI researchers. Over years, developers built code, tools and expertise around the platform. As deep learning expanded, Nvidia offered not just chips but compilers, libraries, optimized software and systems that worked together. This creates switching costs: a competitor may offer attractive hardware, yet customers must consider the effort of porting and validating their software. Nvidia explicitly describes its developer base and installed ecosystem as reinforcing the value of its platforms. That does not make competition impossible, and software alternatives exist. But it explains why a technology advantage can be reinforced by the ecosystem built around it.",
+        "case_study": "CUDA launched in 2006; Nvidia’s fiscal 2026 filing calls the installed developer base a source of platform value.",
+        "takeaway": "A competitive moat can come from the cost of leaving an ecosystem, not just the performance of the product inside it.",
+        "source_ids": [
+          "v1",
+          "v2",
+          "v3"
+        ],
+        "estimated_word_count": 124
+      },
+      "five_minute": {
+        "sections": [
+          {
+            "heading": "What a GPU was built for",
+            "body": "Graphics chips were designed to execute many similar operations in parallel. This architecture proved useful beyond graphics, including numerical simulation and machine learning. The problem was making this parallel capability accessible and practical for ordinary developers. Strong hardware alone does not guarantee broad adoption if writing, debugging and maintaining programs is too difficult.",
+            "source_ids": [
+              "v2"
+            ]
+          },
+          {
+            "heading": "The 2006 platform bet",
+            "body": "Nvidia introduced CUDA as a general-purpose parallel-computing platform and programming model in 2006. CUDA exposed GPU computation through developer tools, programming interfaces and supporting libraries. Rather than treating the chip as a standalone component, Nvidia invested in the workflows used by the people who would build on it.",
+            "source_ids": [
+              "v2",
+              "v3"
+            ]
+          },
+          {
+            "heading": "Why developers matter",
+            "body": "Once teams build GPU code and train engineers on a programming model, their libraries, test suites and operational know-how become valuable assets. Migrating to another platform may require porting kernels, checking numerical behavior, optimizing performance and maintaining an additional toolchain. The costs vary by workload; portable frameworks can reduce them, but they rarely vanish in every application.",
+            "source_ids": [
+              "v1",
+              "v2"
+            ]
+          },
+          {
+            "heading": "The compounding ecosystem",
+            "body": "As more applications and research projects support a platform, more organizations have an incentive to adopt it. Increased usage encourages further software support. Nvidia describes this mutually reinforcing dynamic in annual filings and has extended its stack into AI, robotics, simulation and industry software. Hardware, networking and systems design also remain essential parts of its success.",
+            "source_ids": [
+              "v1",
+              "v3"
+            ]
+          },
+          {
+            "heading": "Where the moat ends",
+            "body": "CUDA adoption does not mean rivals cannot gain customers. Competing accelerator software, open standards, higher-level frameworks, pricing, supply constraints and workload-specific optimizations can all weaken lock-in. The relevant question is the total cost and performance of a deployed system—not whether an API is popular.",
+            "source_ids": [
+              "v1"
+            ]
+          }
+        ],
+        "estimated_word_count": 258
+      },
+      "deep_dive": {
+        "sections": [
+          {
+            "heading": "Compute economics",
+            "body": "A buyer evaluates throughput, memory capacity, networking, energy, software compatibility, availability, support and developer time. A lower chip price does not necessarily imply a lower cost per useful trained or served model. Nvidia’s integrated platform seeks to optimize across these components.",
+            "source_ids": [
+              "v1"
+            ]
+          },
+          {
+            "heading": "Switching costs versus network effects",
+            "body": "Switching costs are the expense of moving existing applications and skills to another platform. Ecosystem effects arise when more complementary libraries, tutorials and supported applications raise a platform’s usefulness. These mechanisms reinforce each other, but they are not identical.",
+            "source_ids": [
+              "v1",
+              "v2"
+            ]
+          },
+          {
+            "heading": "A competitive stress test",
+            "body": "Imagine a competing accelerator that delivers substantially better performance on one workload. If users rely on easily portable high-level libraries, they may switch quickly. If they maintain many custom CUDA kernels and production-tested dependencies, migration is harder. Product-specific claims require benchmarking a real application, not assuming one outcome.",
+            "source_ids": [
+              "v1",
+              "v2"
+            ]
+          }
+        ],
+        "estimated_word_count": 128
+      },
+      "decision_room": {
+        "setup": "You lead infrastructure for an AI startup. A rival accelerator promises 30% lower hardware cost, but your training stack uses CUDA-specific optimizations.",
+        "question": "How would you decide whether to migrate?",
+        "options": [
+          {
+            "id": "move",
+            "label": "Migrate immediately to reduce chip spending",
+            "tradeoff": "Potential savings, but unknown porting, reliability and performance costs."
+          },
+          {
+            "id": "benchmark",
+            "label": "Run a limited end-to-end benchmark first",
+            "tradeoff": "Slower decision, but tests total cost and operational risk."
+          },
+          {
+            "id": "stay",
+            "label": "Stay on the existing platform indefinitely",
+            "tradeoff": "Avoid disruption now, but possibly miss future advantages."
+          }
+        ],
+        "reveal": "The historical case is about why software ecosystems shape hardware choices. A real decision requires measuring total cost of ownership and workload performance.",
+        "historical_or_simulated": "hypothetical"
+      },
+      "key_takeaways": [
+        "Software tools can transform a hardware product into a platform.",
+        "Developer adoption compounds through accumulated code, skills and complementary libraries.",
+        "The size of an ecosystem is an advantage, not a guarantee against competing technologies."
+      ],
+      "related_concepts": [
+        "platform-economics",
+        "switching-costs",
+        "network-effects",
+        "total-cost-of-ownership"
+      ],
+      "sources": [
+        {
+          "id": "v1",
+          "title": "Nvidia fiscal 2026 Form 10-K",
+          "publisher": "Nvidia / SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+          "year": 2026
+        },
+        {
+          "id": "v2",
+          "title": "CUDA C++ Programming Guide",
+          "publisher": "Nvidia Developer",
+          "url": "https://docs.nvidia.com/cuda/archive/12.6.0/cuda-c-programming-guide/index.html",
+          "year": 2024
+        },
+        {
+          "id": "v3",
+          "title": "Nvidia fiscal 2025 Form 10-K",
+          "publisher": "Nvidia / SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+          "year": 2025
+        }
+      ],
+      "editorial_notes": [
+        "Do not imply CUDA is the only AI compute option or that all model software is unportable. Fiscal 2026 covers the year ended January 2026."
+      ],
+      "published_at": null,
+      "research_verified_on": "2026-11-24"
+    },
+    {
+      "id": "ikea-flat-pack-economics",
+      "slug": "ikea-flat-pack-economics",
+      "type": "case_study",
+      "status": "draft",
+      "editorial_review": "required",
+      "title": "How IKEA made customers part of its supply chain",
+      "subtitle": "Flat packs changed not just furniture design, but shipping, storage and the customer’s role.",
+      "company": "Ikea",
+      "category": "Business & Strategy",
+      "tags": [
+        "value-chain",
+        "self-service-economics",
+        "economies-of-density",
+        "democratic-design"
+      ],
+      "hook": "What if the cheapest way to sell furniture were to stop shipping it fully assembled?",
+      "reading_time_minutes": {
+        "one_minute": 1,
+        "five_minute": 5,
+        "deep_dive": 10
+      },
+      "one_minute": {
+        "hook": "The customer assembling the furniture is part of IKEA’s business model.",
+        "story": "In 1956, IKEA designer Gillis Lundgren and founder Ingvar Kamprad confronted a practical problem: moving a table without damaging it. IKEA’s own history traces a pivotal flat-pack breakthrough to removing the legs from the LÖVET table. Furniture that could travel in compact packages was easier to transport and store, while shoppers could carry products home and assemble them themselves. That transferred some work from factories and delivery services to customers, but also helped IKEA pursue lower prices and broader reach. Flat packs were not invented out of nowhere, and IKEA’s history describes earlier steps in the format. The important innovation was making self-assembly and logistics central to a scalable retail system.",
+        "case_study": "IKEA cites the 1956 LÖVET table incident as a turning point in flat-pack and self-assembly design.",
+        "takeaway": "Great business-model innovation sometimes comes from redesigning who performs the work, not just making the product better.",
+        "source_ids": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "estimated_word_count": 111
+      },
+      "five_minute": {
+        "sections": [
+          {
+            "heading": "The inconvenient table",
+            "body": "IKEA’s historical account identifies a 1956 incident with the LÖVET table, when removing the legs made transport easier and reduced the risk of damage. Designer Gillis Lundgren is closely associated with the breakthrough. IKEA also traces aspects of flat-pack adoption to earlier years, so this is best understood as a celebrated turning point rather than the invention of disassembled furniture itself.",
+            "source_ids": [
+              "i1",
+              "i2",
+              "i3",
+              "i4"
+            ]
+          },
+          {
+            "heading": "A box changes the economics",
+            "body": "Furniture is bulky relative to its value. Empty space in trucks, storage rooms and retail warehouses is expensive. A well-designed flat pack reduces occupied space, can simplify handling and supports more efficient distribution. Actual savings depend on the item, packaging, transport route and return rate; not every product is equally suited to self-assembly.",
+            "source_ids": [
+              "i1",
+              "i3"
+            ]
+          },
+          {
+            "heading": "Customers become a production partner",
+            "body": "In a traditional model, sellers may deliver assembled furniture and absorb more labor and transport costs. IKEA lets many customers choose, carry and assemble products themselves. That can lower the delivered cost and give buyers more control over timing, although it asks for their labor and can create frustrations. The work has not disappeared; it has been redistributed.",
+            "source_ids": [
+              "i2",
+              "i3"
+            ]
+          },
+          {
+            "heading": "Design follows the business model",
+            "body": "Products have to be engineered for compact packaging, understandable instructions, acceptable assembly time and adequate strength. IKEA’s later Democratic Design framework explicitly balances form, function, quality, sustainability and low price. This is an operating system for product decisions, not merely a clever box.",
+            "source_ids": [
+              "i3"
+            ]
+          },
+          {
+            "heading": "The limit to the idea",
+            "body": "Flat packs are not automatically the best choice for every customer. Some buyers value immediate usability, premium installation or avoided assembly mistakes. Retailers can also offer assembly services. The lesson is to choose where customer participation creates genuine shared value rather than merely pushing hassle onto buyers.",
+            "source_ids": [
+              "i2",
+              "i3"
+            ]
+          }
+        ],
+        "estimated_word_count": 262
+      },
+      "deep_dive": {
+        "sections": [
+          {
+            "heading": "Value-chain decomposition",
+            "body": "Separate the delivered product into design, manufacturing, packaging, freight, inventory, last-mile delivery and assembly. Flat packs affect several stages simultaneously. The economic payoff is best measured as total delivered cost and customer experience, rather than just packaging material saved.",
+            "source_ids": [
+              "i1",
+              "i3"
+            ]
+          },
+          {
+            "heading": "Co-production and self-service",
+            "body": "Self-service shifts selected tasks to customers when they have a reason to participate, such as lower prices, flexibility or immediate ownership. Similar patterns appear in self-checkout, software onboarding and customer-configured products. The analogy has limits: moving labor to customers is not automatically efficient or fair.",
+            "source_ids": [
+              "i2",
+              "i3"
+            ]
+          },
+          {
+            "heading": "The design constraint",
+            "body": "A product optimized only for the smallest box might be hard to assemble or easy to damage. Successful co-production requires instructions, tolerances, fittings, spare parts and customer support. The design problem is multi-objective: cost, usability, function and durability interact.",
+            "source_ids": [
+              "i3"
+            ]
+          }
+        ],
+        "estimated_word_count": 123
+      },
+      "decision_room": {
+        "setup": "You run a furniture retailer. Transport and warehousing costs are rising. You can redesign your bestselling table for self-assembly.",
+        "question": "Which product approach would you test first?",
+        "options": [
+          {
+            "id": "assembled",
+            "label": "Ship fully assembled as before",
+            "tradeoff": "Convenient for customers but space- and delivery-intensive."
+          },
+          {
+            "id": "flat",
+            "label": "Flat-pack with clear assembly instructions",
+            "tradeoff": "Potentially lower logistics cost but higher customer effort."
+          },
+          {
+            "id": "premium",
+            "label": "Offer both flat-pack and paid assembly",
+            "tradeoff": "Broader customer choice, with extra operational complexity."
+          }
+        ],
+        "reveal": "IKEA made compact packaging and self-assembly integral to its design and distribution system, while also offering selected assembly services in different markets.",
+        "historical_or_simulated": "hypothetical"
+      },
+      "key_takeaways": [
+        "Operational design can create pricing power through lower costs, not just higher prices.",
+        "Customer participation can reduce business costs but must deliver a benefit to customers.",
+        "A flat pack is a system-level innovation involving logistics, design and retail."
+      ],
+      "related_concepts": [
+        "value-chain",
+        "self-service-economics",
+        "economies-of-density",
+        "democratic-design"
+      ],
+      "sources": [
+        {
+          "id": "i1",
+          "title": "IKEA 80th anniversary history",
+          "publisher": "IKEA Global",
+          "url": "https://www.ikea.com/global/en/newsroom/corporate/ikea-80th-anniversary-assembling-a-better-future-together-230728/",
+          "year": 2023
+        },
+        {
+          "id": "i2",
+          "title": "IKEA heritage and flat-pack origin",
+          "publisher": "IKEA",
+          "url": "https://www.ikea.com/us/en/this-is-ikea/about-us/our-heritage-pubde78e100/",
+          "year": null
+        },
+        {
+          "id": "i3",
+          "title": "From humble origins to global brand",
+          "publisher": "IKEA",
+          "url": "https://www.ikea.com/us/en/this-is-ikea/about-us/from-humble-origins-to-global-brand-a-brief-history-of-ikea-pubad29a981/",
+          "year": null
+        },
+        {
+          "id": "i4",
+          "title": "Gillis Lundgren designer portrait",
+          "publisher": "IKEA Museum",
+          "url": "https://www.ikeamuseum.com/en/explore/designer-portraits/gillis-lundgren/",
+          "year": null
+        }
+      ],
+      "editorial_notes": [
+        "IKEA’s histories differ in dating early flat-pack adoption versus the famous 1956 LÖVET story. Avoid asserting IKEA invented flat-pack furniture."
+      ],
+      "published_at": null,
+      "research_verified_on": "2026-11-24"
+    },
+    {
+      "id": "ferrari-controlled-scarcity",
+      "slug": "ferrari-controlled-scarcity",
+      "type": "case_study",
+      "status": "draft",
+      "editorial_review": "required",
+      "title": "Why Ferrari deliberately controls how many cars it sells",
+      "subtitle": "Its strategy is not to maximize shipments at any price, but to protect a premium brand while growing carefully.",
+      "company": "Ferrari",
+      "category": "Business & Strategy",
+      "tags": [
+        "pricing-power",
+        "brand-equity",
+        "luxury-economics",
+        "customer-lifetime-value"
+      ],
+      "hook": "If customers are willing to pay more, why would a luxury company avoid selling as many units as possible?",
+      "reading_time_minutes": {
+        "one_minute": 1,
+        "five_minute": 5,
+        "deep_dive": 10
+      },
+      "one_minute": {
+        "hook": "For Ferrari, growing slowly can be a deliberate competitive strategy.",
+        "story": "Ferrari’s annual report explicitly describes a controlled-volume strategy aimed at preserving exclusivity and scarcity. The company shipped 13,640 cars in 2025, slightly fewer than the 13,752 shipped in 2024, while continuing to expand its model range and personalization options. Ferrari is not freezing production: shipments were 7,255 in 2014 and have increased substantially since. The point is to manage growth without making the brand feel ordinary. Scarcity, distinctive design, racing heritage and close client relationships can support willingness to pay; personalization can add value without requiring proportional growth in deliveries. Ferrari also acknowledges that controlling volume may limit potential profits. This is a strategic trade-off, not proof that producing fewer cars always makes more money.",
+        "case_study": "Ferrari reported 13,640 shipments in 2025 and explicitly described managing volumes and waiting lists to preserve exclusivity.",
+        "takeaway": "In luxury markets, maximizing long-term brand value can matter more than maximizing this year’s unit sales.",
+        "source_ids": [
+          "f1",
+          "f2",
+          "f3"
+        ],
+        "estimated_word_count": 115
+      },
+      "five_minute": {
+        "sections": [
+          {
+            "heading": "Scarcity as an intentional choice",
+            "body": "Ferrari’s 2025 Form 20-F describes carefully managing production volumes and delivery waiting lists to preserve an aura of exclusivity. The company seeks controlled growth rather than unrestricted unit expansion. That differs from mass-market automakers, for which scale and manufacturing utilization often dominate the commercial equation.",
+            "source_ids": [
+              "f1"
+            ]
+          },
+          {
+            "heading": "The numbers reveal nuance",
+            "body": "Ferrari shipped 7,255 cars in 2014, 13,752 in 2024 and 13,640 in 2025, according to its filings. Production is not fixed and the company plans measured increases. The important policy is that growth should remain compatible with the brand’s positioning; a single year-on-year decrease does not independently prove deliberate withholding of demand.",
+            "source_ids": [
+              "f1",
+              "f2"
+            ]
+          },
+          {
+            "heading": "More value per vehicle",
+            "body": "A luxury automaker can compete on product mix, optional personalization and the customer experience rather than unit growth alone. Ferrari reported that richer product and geographic mix and personalization contributed to cars-and-spare-parts revenue performance in 2025. These factors influence revenue per shipment, though revenue also varies with accounting mix and timing.",
+            "source_ids": [
+              "f2",
+              "f3"
+            ]
+          },
+          {
+            "heading": "Why existing owners matter",
+            "body": "Ferrari stated that approximately 84% of new cars sold in 2025 went to customers who already owned at least one Ferrari. That underscores the significance of collectors and repeat buyers, though it does not imply every customer buys repeatedly every year. Maintaining relationships and managing access are elements of the business, not incidental marketing.",
+            "source_ids": [
+              "f2"
+            ]
+          },
+          {
+            "heading": "The trade-off Ferrari acknowledges",
+            "body": "Ferrari itself warns that controlled production may constrain profits and that excessive growth could erode exclusivity. Holding supply down without strong demand, product excellence and brand credibility would not create the same economics. Controlled scarcity is effective only when customers value what remains hard to obtain.",
+            "source_ids": [
+              "f1"
+            ]
+          }
+        ],
+        "estimated_word_count": 248
+      },
+      "deep_dive": {
+        "sections": [
+          {
+            "heading": "Pricing power and willingness to pay",
+            "body": "The value of a premium purchase can include performance, craftsmanship, status, identity and membership in an exclusive ownership community. If expanding volume reduces perceived distinction, immediate sales gains may compromise future willingness to pay. The relationship is a hypothesis requiring customer and financial evidence in a particular market.",
+            "source_ids": [
+              "f1",
+              "f2"
+            ]
+          },
+          {
+            "heading": "Scarcity versus artificial shortages",
+            "body": "A supply strategy may reflect actual manufacturing capacity, quality standards, model mix and intentional allocation. It is analytically careless to label every waiting list artificial scarcity. Ferrari cites controlled volumes explicitly but also pursues measured expansion, new models and new customers.",
+            "source_ids": [
+              "f1",
+              "f3"
+            ]
+          },
+          {
+            "heading": "The optimal growth problem",
+            "body": "Consider long-run profit, future demand, margins, brand dilution risk, customer access and product investment. The best production level is not necessarily the smallest nor the largest. Ferrari’s reports openly describe the tension between exclusivity and profit opportunities.",
+            "source_ids": [
+              "f1"
+            ]
+          }
+        ],
+        "estimated_word_count": 126
+      },
+      "decision_room": {
+        "setup": "You are CEO of a luxury sports-car maker. Demand appears strong, and an investor proposes a 25% increase in annual deliveries.",
+        "question": "What should determine your decision?",
+        "options": [
+          {
+            "id": "scale",
+            "label": "Increase output immediately",
+            "tradeoff": "Capture demand now, but risk weakening exclusivity or execution quality."
+          },
+          {
+            "id": "freeze",
+            "label": "Hold output constant indefinitely",
+            "tradeoff": "Preserve scarcity, but potentially surrender profitable growth and new customers."
+          },
+          {
+            "id": "controlled",
+            "label": "Test measured growth and product mix",
+            "tradeoff": "More planning complexity, but a way to balance margin, demand and brand value."
+          }
+        ],
+        "reveal": "Ferrari reports a controlled-volume strategy with measured growth rather than a permanent cap. Its filings also acknowledge the risk that limiting output may reduce possible profits.",
+        "historical_or_simulated": "hypothetical"
+      },
+      "key_takeaways": [
+        "Scarcity adds value only when buyers genuinely want the scarce product.",
+        "Premium pricing can depend on brand, customer relationships and product mix—not just production volume.",
+        "Controlled growth is a balancing act, not an instruction to sell less under all conditions."
+      ],
+      "related_concepts": [
+        "pricing-power",
+        "brand-equity",
+        "luxury-economics",
+        "customer-lifetime-value"
+      ],
+      "sources": [
+        {
+          "id": "f1",
+          "title": "Ferrari 2025 Form 20-F",
+          "publisher": "Ferrari / SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/race-20251231.htm",
+          "year": 2026
+        },
+        {
+          "id": "f2",
+          "title": "Ferrari 2025 annual report",
+          "publisher": "Ferrari",
+          "url": "https://ferrari.scene7.com/is/content/ferrari/Ferrari_Annual_Report_2025",
+          "year": 2026
+        },
+        {
+          "id": "f3",
+          "title": "Ferrari FY2025 results",
+          "publisher": "Ferrari / SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000018/fnvfy2025results.htm",
+          "year": 2026
+        }
+      ],
+      "editorial_notes": [
+        "Use 2025 figures from Ferrari’s February 2026 reporting; distinguish cars shipped from all revenue streams. Avoid claiming Ferrari never increases production."
+      ],
+      "published_at": null,
+      "research_verified_on": "2026-11-24"
+    },
+    {
+      "id": "costco-hot-dog-pricing",
+      "slug": "costco-hot-dog-pricing",
+      "type": "case_study",
+      "status": "draft",
+      "editorial_review": "required",
+      "title": "Why Costco still sells a hot dog and soda for $1.50",
+      "subtitle": "How a tiny food-court price became a powerful signal about an entire retail business.",
+      "company": "Costco",
+      "category": "Business & Strategy",
+      "tags": [
+        "pricing-strategy",
+        "customer-trust",
+        "membership-economics",
+        "price-signaling",
+        "vertical-integration"
+      ],
+      "hook": "What if raising the price of a hot dog could cost you something more valuable than a few cents of margin?",
+      "reading_time_minutes": {
+        "one_minute": 1,
+        "five_minute": 5,
+        "deep_dive": 10
+      },
+      "one_minute": {
+        "hook": "Costco has held its hot dog-and-soda combo at $1.50 since 1985. Why?",
+        "story": "In 1985, Costco began selling a hot dog and soda for $1.50. Decades later, the advertised combo price remained unchanged even as food and labor costs climbed. It looks like a strange pricing decision—until you consider what Costco is really selling. Costco is a membership retailer built around the promise of good value. Members pay to shop, then repeatedly decide whether the savings justify renewing. A famously inexpensive hot dog is a visible, memorable reminder of that promise. Costco has also changed how it supplies the product, including moving to its own Kirkland Signature hot dogs, to support the price. The important distinction: outsiders often call the combo a 'loss leader,' but Costco does not publish a reliable per-combo profit figure. The better-supported lesson is that one conspicuous price can reinforce trust in thousands of other prices.",
+        "case_study": "Costco dates its first $1.50 hot dog-and-soda cart to 1985. Its membership explanation says fees help offset operating costs and support lower merchandise prices.",
+        "takeaway": "Sometimes the strategic value of a price extends far beyond the margin on the item itself.",
+        "source_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ],
+        "estimated_word_count": 161
+      },
+      "five_minute": {
+        "sections": [
+          {
+            "heading": "The price that stopped moving",
+            "body": "Costco traces the first $1.50 hot dog-and-soda cart to 1985. The remarkable detail is not simply that the meal is inexpensive: the headline price stayed fixed through decades of inflation and changes in the retail business. That consistency made it unusually easy for shoppers to remember and compare. In a store selling thousands of products, a single familiar price can become a shorthand for what the brand claims to stand for.",
+            "source_ids": [
+              "c1",
+              "c4"
+            ]
+          },
+          {
+            "heading": "What business is Costco really in?",
+            "body": "Costco is a membership warehouse retailer. Its value proposition is not the same as that of a conventional convenience store or restaurant. The company offers a relatively limited selection of merchandise at low prices, aiming for high sales volume and fast inventory turnover. Members pay an annual fee for access. Costco explicitly says membership fees help offset operating costs and enable lower merchandise prices. The hot dog is not the whole model; it is a vivid demonstration of the larger value promise.",
+            "source_ids": [
+              "c2",
+              "c3"
+            ]
+          },
+          {
+            "heading": "A tiny purchase, a big signal",
+            "body": "Most shoppers cannot calculate whether every television, pack of groceries or piece of furniture is a good deal. They use cues. A hot dog whose price they remember from years ago offers an easy-to-observe cue that management is serious about value. This is a plausible behavioral interpretation, not proof that each combo creates a measurable number of renewed memberships. Brand trust works through many repeated experiences; a recognizable low price can reinforce those experiences.",
+            "source_ids": [
+              "c1",
+              "c4",
+              "c5"
+            ]
+          },
+          {
+            "heading": "Holding a price means changing something else",
+            "body": "A fixed selling price does not freeze input costs. The retailer must change sourcing, production, service methods or its willingness to accept a lower margin. Reporting on Costco describes its move from a prior hot dog supplier to its own Kirkland Signature product. That is a form of greater supply-chain control, which can help a retailer manage costs and consistency. It does not, by itself, establish whether the hot dog is profitable today.",
+            "source_ids": [
+              "c4",
+              "c6"
+            ]
+          },
+          {
+            "heading": "Do not assume it is sold below cost",
+            "body": "The combo is often labeled a loss leader—a product priced below cost to attract shoppers. But the exact contribution margin is not disclosed publicly, and a low price alone does not prove a loss. In interviews, Costco leaders have emphasized value and maintaining the tradition. A rigorous analysis should ask what costs are included: ingredients, drink, labor, equipment, floor space and overhead can give different answers. The strategic point survives that uncertainty: managers may rationally protect a recognizable price because of its broader role in the customer relationship.",
+            "source_ids": [
+              "c5",
+              "c7",
+              "c2"
+            ]
+          },
+          {
+            "heading": "The lesson for other businesses",
+            "body": "Not every business should copy Costco's $1.50 price. Costco combines scale, purchasing power, operational discipline and recurring membership revenue. A small café cutting prices without those advantages might simply destroy its margins. The more general insight is to identify the products or moments by which customers judge your promise. Then decide whether preserving those signals creates enough long-term value to justify the trade-offs.",
+            "source_ids": [
+              "c2",
+              "c3",
+              "c7"
+            ]
+          }
+        ],
+        "estimated_word_count": 451
+      },
+      "deep_dive": {
+        "sections": [
+          {
+            "heading": "A price can act as a brand commitment",
+            "body": "Prices ordinarily communicate both cost and willingness to pay. But when a price is unusually stable and highly visible, it can communicate something about management priorities. A customer need not observe the margins on thousands of warehouse items to notice the hot dog has not risen in price. In economic terms, it is useful to think of the combo as a potential value signal—not as a proven causal driver of customer loyalty. To prove causality, we would need controlled data on shopping behavior and renewals that Costco has not published for this specific item.",
+            "source_ids": [
+              "c1",
+              "c2",
+              "c5"
+            ]
+          },
+          {
+            "heading": "Membership economics change the optimization problem",
+            "body": "A conventional food outlet may evaluate a hot dog primarily by its contribution margin. Costco can consider a wider relationship: member satisfaction, renewal, store traffic, food court operating costs and purchases elsewhere. In fiscal 2026, Costco reported approximately $5.907 billion in membership-fee revenue and $297.247 billion in net sales; those are company-wide figures, not earnings attributable to hot dogs. Membership fees are a meaningful component of its business model, but it would be incorrect to say that they directly subsidize a known per-hot-dog loss.",
+            "source_ids": [
+              "c2",
+              "c3"
+            ]
+          },
+          {
+            "heading": "Vertical integration is a strategic lever",
+            "body": "When an iconic retail price is difficult to increase, a company may seek operational flexibility instead. Costco's shift toward its own branded hot dogs illustrates how sourcing and manufacturing decisions can support a public-facing value promise. Vertical integration can improve control, but it also adds operational complexity, investment requirements and execution risk. It is not automatically the right answer for a smaller retailer.",
+            "source_ids": [
+              "c6",
+              "c4"
+            ]
+          },
+          {
+            "heading": "An illustrative decision calculation",
+            "body": "Imagine—purely hypothetically—that raising the combo price by $0.50 would add $0.35 in contribution per combo and that 10 million combos would be sold regardless. That is $3.5 million of annual incremental contribution before accounting for demand changes. But if the higher price harmed member perception, the relevant comparison would also include any resulting changes in renewals and basket spending. Those effects are unknown and hard to isolate. The example illustrates the decision framework, not Costco's actual economics.",
+            "source_ids": [
+              "c2",
+              "c3"
+            ]
+          },
+          {
+            "heading": "The important limit of the story",
+            "body": "We do not know the exact hot dog margin, whether the combo increases memberships by a measurable amount, or what price management would choose under radically different conditions. Many popular retellings present estimates as facts. The documented facts are narrower: the price was established in 1985, it became a durable tradition, Costco promotes low-price value as a central principle, and it has made operational choices to maintain the offering. Those facts are sufficient for a useful pricing case without a myth about guaranteed losses.",
+            "source_ids": [
+              "c1",
+              "c2",
+              "c4",
+              "c7"
+            ]
+          }
+        ],
+        "estimated_word_count": 402
+      },
+      "decision_room": {
+        "setup": "You lead a membership retailer in a period of rising input costs. An iconic food-court combo has been $1.50 for decades. Your finance team wants a price increase, but customers recognize the deal as a symbol of value.",
+        "question": "What do you do about the combo price?",
+        "options": [
+          {
+            "id": "raise",
+            "label": "Raise the combo price to protect unit margin",
+            "tradeoff": "Improves per-unit economics if demand holds; risks weakening a memorable signal of value."
+          },
+          {
+            "id": "hold",
+            "label": "Hold the price and optimize sourcing and operations",
+            "tradeoff": "Protects price consistency; demands operating discipline and may reduce margin or require investment."
+          },
+          {
+            "id": "replace",
+            "label": "Keep a $1.50 entry offer but redesign the bundle",
+            "tradeoff": "Preserves a headline price while changing the customer experience; may be perceived as shrinkflation."
+          }
+        ],
+        "reveal": "Costco has maintained the famous $1.50 combo and has changed aspects of its supply chain and food-court operations over time. That history makes the second option a useful analogy, but it does not prove that holding the price is universally optimal or that every combo is sold at a loss.",
+        "historical_or_simulated": "hypothetical"
+      },
+      "key_takeaways": [
+        "A visible, stable price can reinforce a retailer’s value proposition.",
+        "Customers may evaluate a membership through repeated signals of savings, not just one purchase.",
+        "Keeping a price fixed can require supply-chain and operating-model changes.",
+        "A low price does not by itself establish below-cost selling; distinguish evidence from interpretation."
+      ],
+      "related_concepts": [
+        "pricing-strategy",
+        "customer-trust",
+        "membership-economics",
+        "price-signaling",
+        "vertical-integration",
+        "loss-leader-pricing"
+      ],
+      "sources": [
+        {
+          "id": "c1",
+          "title": "Costco Connection: Expanding frontiers (company history)",
+          "publisher": "Costco",
+          "url": "https://www.costco.com/f/-/connection-cover-expanding-frontiers-september-2023",
+          "year": 2023
+        },
+        {
+          "id": "c2",
+          "title": "Why does Costco charge an annual membership fee?",
+          "publisher": "Costco Customer Service",
+          "url": "https://customerservice.costco.com/app/answers/detail/a_id/845/kw/membership%20renewal",
+          "year": 2024
+        },
+        {
+          "id": "c3",
+          "title": "Costco fiscal 2026 fourth-quarter and full-year operating results",
+          "publisher": "Costco Investor Relations",
+          "url": "https://investor.costco.com/news/news-details/2026/Costco-Wholesale-Corporation-Reports-Fourth-Quarter-and-Fiscal-Year-2026-Operating-Results/",
+          "year": 2026
+        },
+        {
+          "id": "c4",
+          "title": "Costco hot dogs have cost $1.50 since the 1980s. Here’s why prices aren’t changing",
+          "publisher": "NPR / Oregon Public Broadcasting",
+          "url": "https://www.opb.org/article/2024/06/04/costco-hot-dogs-have-cost-1-50-since-the-1980s-here-s-why-prices-aren-t-changing/",
+          "year": 2024
+        },
+        {
+          "id": "c5",
+          "title": "Costco CFO looks back on 40 years and $1.50 hot dogs",
+          "publisher": "Grocery Dive",
+          "url": "https://www.grocerydive.com/news/costco-cfo-Richard-Galanti/709740/",
+          "year": 2024
+        },
+        {
+          "id": "c6",
+          "title": "Why Costco’s hot dog is still $1.50 when everything has gotten so expensive",
+          "publisher": "CNN Business / ABC13",
+          "url": "https://abc13.com/post/costco-stores-hot-dog-prices-inflation-impacts-soda-combo/14577397/",
+          "year": 2024
+        },
+        {
+          "id": "c7",
+          "title": "Costco CEO Jim Sinegal interview on business economics and value",
+          "publisher": "Seattle Times interview, archived by Vizio",
+          "url": "https://www.vizio.com/en/press/2009/nov/QACostcoCEOJimSinegaltalksaboutrecessionsuccession",
+          "year": 2009
+        }
+      ],
+      "editorial_notes": [
+        "Do not state Costco definitively loses money per hot dog; exact product-level economics have not been independently verified.",
+        "Do not state that a fixed hot dog price causes membership renewal; this is a plausible strategic interpretation without direct causal data.",
+        "Confirm the archived Sinegal interview text and branded hot-dog supply chain account against original source during final editorial review.",
+        "Five-minute and deep-dive labels represent target reading modes, not verified current reading times."
+      ],
+      "published_at": null,
+      "research_verified_on": "2026-11-27"
+    }
+  ]
+}

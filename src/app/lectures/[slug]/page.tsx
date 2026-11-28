@@ -1,0 +1,180 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowRight, Sparkles } from "lucide-react";
+import {
+  getLecture,
+  getNextLecture,
+  getRelatedLectures,
+  isIndexable,
+  numberSources,
+  resolveConcepts,
+  toSummary,
+} from "@/lib/content";
+import { IS_PREVIEW } from "@/lib/site";
+import { formatDate, readingMinutes, slugify } from "@/lib/utils";
+import { LectureCover } from "@/components/ui/LectureCover";
+import { BookmarkButton } from "@/components/ui/BookmarkButton";
+import { ShareButton } from "@/components/ui/ShareButton";
+import { LectureCard } from "@/components/lectures/LectureCard";
+import { DepthReader } from "@/components/lectures/DepthReader";
+import { DeepDivePanel, FiveMinutePanel, OneMinutePanel } from "@/components/lectures/DepthPanels";
+import { ReadingProgress } from "@/components/lectures/ReadingProgress";
+import { SourcesList } from "@/components/lectures/SourcesList";
+import { RelatedConcepts } from "@/components/lectures/RelatedConcepts";
+
+export async function generateMetadata({ params }: PageProps<"/lectures/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const lecture = await getLecture(slug);
+  if (!lecture) return {};
+  const url = `/lectures/${lecture.slug}`;
+  return {
+    title: lecture.title,
+    description: lecture.subtitle,
+    keywords: [lecture.company, lecture.category, ...lecture.tags],
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      url,
+      title: lecture.title,
+      description: lecture.subtitle,
+      section: lecture.category,
+      tags: lecture.tags,
+      ...(lecture.published_at ? { publishedTime: lecture.published_at } : {}),
+    },
+    twitter: { card: "summary_large_image", title: lecture.title, description: lecture.subtitle },
+    robots: isIndexable(lecture) ? { index: true, follow: true } : { index: false, follow: !IS_PREVIEW },
+  };
+}
+
+export default async function LecturePage({ params }: PageProps<"/lectures/[slug]">) {
+  const { slug } = await params;
+  const lecture = await getLecture(slug);
+  if (!lecture) notFound();
+
+  const sources = numberSources(lecture);
+  const om = lecture.one_minute;
+  const minutes = {
+    one: readingMinutes(om.hook, om.story, om.case_study, om.takeaway),
+    five: readingMinutes(...lecture.five_minute.sections.map((s) => `${s.heading} ${s.body}`)),
+    deep: readingMinutes(...lecture.deep_dive.sections.map((s) => `${s.heading} ${s.body}`)),
+  };
+  const next = await getNextLecture(lecture);
+  const related = (await getRelatedLectures(lecture))
+    .filter((r) => r.lecture.slug !== next?.slug)
+    .slice(0, 2);
+
+  return (
+    <>
+      <ReadingProgress targetId="lecture-article" />
+
+      <article id="lecture-article" className="pb-8">
+        {/* Header */}
+        <header className="mx-auto max-w-4xl px-5 pt-12 text-center sm:px-8 md:pt-20">
+          <p className="eyebrow">
+            <Link href={`/topics/${slugify(lecture.category)}`} className="text-accent hover:text-ink">
+              {lecture.category}
+            </Link>
+            <span className="mx-2 text-ink-3/60" aria-hidden>/</span>
+            <span className="text-ink-3">{lecture.company}</span>
+          </p>
+          <h1 className="display mx-auto mt-6 max-w-[18ch] text-[2.6rem] sm:text-6xl lg:text-[4.5rem]">{lecture.title}</h1>
+          <p className="mx-auto mt-6 max-w-2xl font-serif text-xl leading-snug text-ink-2 sm:text-2xl">{lecture.subtitle}</p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm text-ink-3">
+            <a
+              href="#sources-heading"
+              className="inline-flex items-center gap-1.5 rounded-full border border-rule px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-ink-3 hover:text-ink"
+            >
+              <Sparkles className="size-3.5 text-accent" aria-hidden />
+              AI-generated · {sources.length} {sources.length === 1 ? "source" : "sources"} cited
+            </a>
+            {lecture.published_at && <time dateTime={lecture.published_at}>{formatDate(lecture.published_at)}</time>}
+            <span>
+              ≈ {minutes.one} min to start <span aria-hidden>·</span> {minutes.one + minutes.five + minutes.deep} min for every depth
+            </span>
+          </div>
+          <div className="mt-6 flex items-center justify-center gap-2">
+            <ShareButton title={lecture.title} text={lecture.hook} />
+            <BookmarkButton slug={lecture.slug} title={lecture.title} variant="pill" />
+          </div>
+        </header>
+
+        <div className="mx-auto mt-12 max-w-5xl px-5 sm:px-8">
+          <LectureCover slug={lecture.slug} className="aspect-[16/9] rounded-[8px] sm:aspect-[21/9]" />
+        </div>
+
+        {/* The question that frames the story */}
+        <div className="mx-auto mt-14 max-w-[42rem] px-5 sm:px-0">
+          <p className="eyebrow text-ink-3">The question</p>
+          <p className="mt-3 font-serif text-[1.375rem] italic leading-snug text-ink-2">{lecture.hook}</p>
+        </div>
+
+        {/* Reading depths */}
+        <div className="mx-auto mt-10 max-w-[42rem] px-5 sm:px-0">
+          <DepthReader
+            minutes={minutes}
+            panels={{
+              one: <OneMinutePanel lecture={lecture} sources={sources} />,
+              five: <FiveMinutePanel lecture={lecture} sources={sources} />,
+              deep: <DeepDivePanel lecture={lecture} sources={sources} />,
+            }}
+          />
+        </div>
+
+        {/* Key takeaways */}
+        <section aria-labelledby="takeaways-heading" className="mx-auto mt-24 max-w-3xl px-5 sm:px-8">
+          <h2 id="takeaways-heading" className="display text-3xl">
+            Key takeaways
+          </h2>
+          <ol className="mt-6 space-y-0">
+            {lecture.key_takeaways.map((t, i) => (
+              <li key={i} className="grid grid-cols-[2.5rem_1fr] gap-2 border-t border-rule py-5">
+                <span className="font-serif text-2xl leading-none text-accent">{i + 1}</span>
+                <p className="font-serif text-[1.25rem] leading-snug text-ink">{t}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <div className="mx-auto mt-24 max-w-3xl space-y-20 px-5 sm:px-8">
+          <SourcesList lecture={lecture} sources={sources} />
+          <RelatedConcepts concepts={await resolveConcepts(lecture)} />
+        </div>
+      </article>
+
+      {/* Continue reading */}
+      {next && (
+      <section aria-labelledby="next-heading" className="mx-auto mt-16 max-w-6xl px-5 sm:px-8">
+        <Link
+          href={`/lectures/${next.slug}`}
+          className="group grid overflow-hidden rounded-[8px] border border-rule bg-paper-2/60 transition-colors hover:border-ink-3 md:grid-cols-[1fr_1.4fr]"
+        >
+          <LectureCover slug={next.slug} className="min-h-[200px]" />
+          <div className="p-7 sm:p-10">
+            <p id="next-heading" className="eyebrow text-ink-3">Next story</p>
+            <p className="display mt-3 text-3xl sm:text-4xl">{next.title}</p>
+            <p className="mt-3 leading-relaxed text-ink-2">{next.hook}</p>
+            <span className="mt-6 inline-flex items-center gap-2 text-[0.9375rem] font-medium text-ink">
+              Start reading <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+            </span>
+          </div>
+        </Link>
+      </section>
+      )}
+
+      {related.length > 0 && (
+        <section aria-labelledby="related-heading" className="mx-auto mt-20 max-w-6xl px-5 sm:px-8">
+          <h2 id="related-heading" className="eyebrow border-b border-rule pb-4 text-ink-3">
+            Shares ideas with this story
+          </h2>
+          <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((r) => (
+              <LectureCard key={r.lecture.slug} lecture={toSummary(r.lecture)} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

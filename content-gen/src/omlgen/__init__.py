@@ -1,0 +1,1 @@
+"""OneMinuteLectures content generation service."""
