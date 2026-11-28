@@ -1,6 +1,7 @@
 openai>=3.60,<4
 pydantic>=2.10,<3
 SQLAlchemy>=2.0,<3
+psycopg[binary]>=3.2  # Postgres driver for the deployed database
 python-dotenv>=1.0
 python-frontmatter>=1.1
 w3lib>=2.1

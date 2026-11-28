@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { connection } from "next/server";
 import { validateLectures } from "./validate";
 import { FEATURED_SLUG, IS_PREVIEW, TOPIC_INTROS } from "./site";
 import type { Lecture, LectureSummary, Source, Topic } from "./types";
@@ -8,13 +9,21 @@ import { slugify } from "./utils";
 /** The content API (content-gen/src/omlgen/api.py). */
 const API_URL = (process.env.API_URL || "http://localhost:8000").replace(/\/$/, "");
 
+/** How long the site keeps lectures before asking the API again. New lectures appear within this time. */
+const REFRESH_SECONDS = 60;
+
 /**
- * Every page reads lectures from the API. `cache` makes all calls within one page render share a
- * single request. Preview shows drafts and published lectures; production shows published only.
+ * Every page reads lectures from the API. Responses are cached for REFRESH_SECONDS, so the API (and the
+ * database behind it) is asked at most about once a minute instead of on every page view; `cache` makes
+ * all calls within one render share a single request. Preview shows drafts and published lectures;
+ * production shows published only.
  */
 const getLectures = cache(async (): Promise<Lecture[]> => {
+  // Render on request instead of at build time, so `next build` never needs the API to be up.
+  // The fetch below is still cached for REFRESH_SECONDS.
+  await connection();
   const url = `${API_URL}/lectures${IS_PREVIEW ? "" : "?status=published"}`;
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, { next: { revalidate: REFRESH_SECONDS, tags: ["lectures"] } });
   if (!res.ok) throw new Error(`Content API returned ${res.status} for ${url}`);
   return validateLectures(await res.json());
 });

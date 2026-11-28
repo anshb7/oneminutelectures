@@ -10,5 +10,21 @@ load_dotenv(ROOT / ".env")
 
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "")
 OPENAI_REASONING_EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "medium")
-DATABASE_URL = os.environ.get("OMLGEN_DATABASE_URL", f"sqlite:///{ROOT / 'data' / 'omlgen.sqlite3'}")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+
+# ------------------------------------------------------------------ database
+# OMLGEN_ENV picks the database:
+#   dev  (default)  local SQLite file — a sandbox
+#   prod            Supabase Postgres — the live site (OMLGEN_PROD_DATABASE_URL)
+ENV = os.environ.get("OMLGEN_ENV", "dev").strip().lower()
+if ENV not in ("dev", "prod"):
+    raise ValueError(f'OMLGEN_ENV must be "dev" or "prod", not "{ENV}".')
+
+DEV_DATABASE_URL = os.environ.get("OMLGEN_DEV_DATABASE_URL") or f"sqlite:///{ROOT / 'data' / 'omlgen.sqlite3'}"
+PROD_DATABASE_URL = os.environ.get("OMLGEN_PROD_DATABASE_URL", "").strip()
+
+if ENV == "prod" and not PROD_DATABASE_URL:
+    # Never fall back to SQLite in prod: lectures would silently land in a file the live site can't see.
+    raise ValueError("OMLGEN_ENV=prod but OMLGEN_PROD_DATABASE_URL is not set.")
+
+DATABASE_URL = PROD_DATABASE_URL if ENV == "prod" else DEV_DATABASE_URL

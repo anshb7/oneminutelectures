@@ -31,10 +31,16 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--published-only", action="store_true")
 
+    p = sub.add_parser("migrate", help="copy all lectures and runs from this database into an empty one")
+    p.add_argument("--to", required=True, help="target database URL, e.g. postgresql://user:pass@host/db")
+
     sub.add_parser("models", help="list models available to your OpenAI key")
 
     args = parser.parse_args(argv)
-    db = DB(config.DATABASE_URL)
+    db = DB(config.DATABASE_URL, env=config.ENV)
+    if args.cmd in ("generate", "publish", "import", "migrate"):
+        # Writes: say where, so a production URL in the environment never goes unnoticed.
+        print(f"Database: {db.label}")
 
     if args.cmd == "generate":
         from . import jobs
@@ -57,6 +63,10 @@ def main(argv: list[str] | None = None) -> None:
     elif args.cmd == "publish":
         lecture = db.publish(args.slug)
         print(f"Published '{lecture.slug}' on {lecture.published_at}")
+
+    elif args.cmd == "migrate":
+        lectures, runs = db.migrate_to(DB(args.to))
+        print(f"Copied {lectures} lectures and {runs} runs. Set OMLGEN_PROD_DATABASE_URL to it and use OMLGEN_ENV=prod.")
 
     elif args.cmd == "import":
         lectures = import_json(db, args.path)

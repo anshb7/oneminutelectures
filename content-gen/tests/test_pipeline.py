@@ -160,3 +160,77 @@ def test_failed_run_still_records_what_it_spent(tmp_path, monkeypatch):
     run = db.get_run(run_id)
     assert run.status == "failed" and "s2" in run.error
     assert len(run.steps) == 6 and run.cost_usd == pytest.approx(0.06)
+
+
+# ------------------------------------------------------------------ deployed database
+
+import os
+
+from omlgen.db import normalize_url
+
+
+def test_postgres_urls_from_hosts_are_accepted():
+    assert normalize_url("postgres://u:p@host:5432/db") == "postgresql+psycopg://u:p@host:5432/db"
+    assert normalize_url("postgresql://u:p@host/db") == "postgresql+psycopg://u:p@host/db"
+    # Supabase's Prisma snippet
+    assert normalize_url("postgresql://u:p@h:6543/postgres?pgbouncer=true") == "postgresql+psycopg://u:p@h:6543/postgres"
+    assert normalize_url("postgresql://u:p@h/db?pgbouncer=true&sslmode=require") == "postgresql+psycopg://u:p@h/db?sslmode=require"
+    assert normalize_url("sqlite:///x.sqlite3") == "sqlite:///x.sqlite3"
+
+
+def seed(db):
+    first = db.save(make_lecture())
+    db.save(make_lecture().model_copy(update={"slug": "example-two"}))
+    run_id = db.create_run("Why?", "X", "gpt-5.5")
+    db.update_run(run_id, status="succeeded", slug=first.slug, cost_usd=0.06)
+    return first
+
+
+def check_migrated(target):
+    assert [(l.id, l.slug) for l in target.all()] == [("OML-0001", "example-pricing"), ("OML-0002", "example-two")]
+    run = target.runs()[0]
+    assert run.cost_usd == pytest.approx(0.06)
+    if target.engine.dialect.name == "postgresql":  # SQLite has no time zones; Postgres must keep them
+        assert run.created_at.tzinfo is not None
+    # New lectures continue numbering after the migrated ones.
+    assert target.save(make_lecture().model_copy(update={"slug": "example-three"})).id == "OML-0003"
+
+
+def test_migrate_copies_everything_and_keeps_ids(tmp_path):
+    source = DB(f"sqlite:///{tmp_path / 'a.sqlite3'}")
+    seed(source)
+    target = DB(f"sqlite:///{tmp_path / 'b.sqlite3'}")
+    assert source.migrate_to(target) == (2, 1)
+    check_migrated(target)
+    with pytest.raises(ValueError, match="already has data"):
+        source.migrate_to(target)
+
+
+# Runs against a real Postgres when OMLGEN_TEST_POSTGRES_URL points at a throwaway database (it is wiped).
+PG = os.environ.get("OMLGEN_TEST_POSTGRES_URL")
+
+
+@pytest.fixture
+def pg():
+    if not PG:
+        pytest.skip("set OMLGEN_TEST_POSTGRES_URL to run Postgres tests")
+    from omlgen.db import Base
+    db = DB(PG)
+    Base.metadata.drop_all(db.engine)
+    Base.metadata.create_all(db.engine)
+    yield db
+    Base.metadata.drop_all(db.engine)
+    db.engine.dispose()
+
+
+def test_postgres_round_trip_and_ids(pg):
+    lecture = seed(pg)
+    assert pg.get(lecture.slug) == lecture and lecture.id == "OML-0001"
+    assert pg.publish("example-two").id == "OML-0002"
+
+
+def test_migrate_sqlite_to_postgres(tmp_path, pg):
+    source = DB(f"sqlite:///{tmp_path / 'a.sqlite3'}")
+    seed(source)
+    assert source.migrate_to(pg) == (2, 1)
+    check_migrated(pg)

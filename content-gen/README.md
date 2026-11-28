@@ -1,7 +1,8 @@
 # omlgen — OneMinuteLectures content generation
 
-Researches and writes lecture drafts with the OpenAI Responses API, stores them in SQLite, and
-exports them in the JSON format the website reads. Every generated lecture is saved as a **draft**.
+Researches and writes lectures with the OpenAI Responses API, stores them in a database (SQLite locally,
+Postgres when deployed), and serves them to the website. Every generated lecture is **published straight
+away** and gets a permanent id (`OML-0001`, `OML-0002`, …); the site labels stories as AI-generated.
 
 ## Setup
 
@@ -19,10 +20,45 @@ omlgen models                 # models your key can use
 omlgen generate --topic "Why Southwest flew only one aircraft type" --category "Business & Strategy"
 omlgen list
 omlgen show <slug>                                           # full lecture JSON, incl. editor notes
-omlgen publish <slug>                                        # after human review
+omlgen publish <slug>                                        # for imported drafts
 omlgen export --out lectures.json                            # drafts + published
 omlgen export --out lectures.json --published-only
 ```
+
+## Database
+
+`OMLGEN_ENV` in `.env` picks the database:
+
+| `OMLGEN_ENV` | Database | Set |
+| --- | --- | --- |
+| `dev` (default) | SQLite file `data/omlgen.sqlite3` — a sandbox | nothing else |
+| `prod` | Supabase Postgres — the live site | `OMLGEN_PROD_DATABASE_URL` (Supabase *Session pooler* URL, port 5432) |
+
+With `OMLGEN_ENV=prod` and no production URL, every command stops with an error instead of falling back to
+SQLite. The API prints `[dev]` or `[prod]` and the database on startup, and `generate`, `publish`, `import`
+and `migrate` print it before writing. Tables are created automatically on first connect — no init step.
+
+Switch for a single command without editing `.env`:
+
+```bash
+OMLGEN_ENV=prod omlgen list
+```
+
+Lecture ids (`OML-…`) are numbered per database, so the same story can have different ids in dev and prod.
+To send a lecture written in dev to production:
+
+```bash
+omlgen export --out dev.json
+OMLGEN_ENV=prod omlgen import dev.json      # existing slugs are updated in place
+```
+
+**Moving everything into an empty database** (every lecture and generation run, keeping lecture ids):
+
+```bash
+omlgen migrate --to "postgresql://user:password@host:5432/dbname"
+```
+
+Back up any time with `omlgen export --out backup.json` (add `OMLGEN_ENV=prod` for the live data).
 
 ## API (what the website reads)
 
@@ -69,7 +105,7 @@ research -> one-minute -> five-minute -> deep-dive -> framing -> editorial-revie
 | `skills.py` | loads a skill and the house style |
 | `llm.py` | one Responses API call per skill |
 | `pipeline.py` | runs the steps and assembles the lecture |
-| `db.py` | `lectures` and `runs` tables (SQLAlchemy; set `OMLGEN_DATABASE_URL` for another database) |
+| `db.py` | `lectures` and `runs` tables (SQLAlchemy; SQLite in dev, Postgres in prod — see `config.py`) |
 | `api.py` | FastAPI routes: lectures for the site, runs for the admin panel |
 | `jobs.py` | runs generation in the background and records usage and cost |
 | `pricing.py` | OpenAI prices used to cost each run |
@@ -84,3 +120,9 @@ pytest
 
 Offline, with a fake LLM: the full step sequence, source grounding, the citation check, schema
 compatibility with OpenAI structured outputs, and a byte-identical import/export of the site content.
+
+To also test against a real Postgres, point this at a **throwaway** database (its tables are dropped):
+
+```bash
+OMLGEN_TEST_POSTGRES_URL="postgresql:///omlgen_test" pytest
+```
