@@ -1,6 +1,7 @@
 """API over the lectures database.
 
 Public:  GET /lectures, GET /lectures/{slug}           (what the website reads)
+         GET /health                                    (200 when the database answers; used by Railway)
 Admin:   GET /admin/runs, POST /admin/runs              (needs header  Authorization: Bearer <ADMIN_TOKEN>)
 
 Run:  uvicorn omlgen.api:app
@@ -12,6 +13,7 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel
+from sqlalchemy import text
 
 from . import config, jobs
 from .db import DB
@@ -24,6 +26,17 @@ db.fail_unfinished_runs("Stopped: the API restarted before this run finished.")
 
 
 # ------------------------------------------------------------------ public
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    """Liveness check that also proves the database is reachable (a deploy only goes live once this passes)."""
+    try:
+        with db.engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception:
+        raise HTTPException(status_code=503, detail="database unreachable")
+    return {"status": "ok", "env": config.ENV}
 
 
 @app.get("/lectures")

@@ -60,6 +60,30 @@ omlgen migrate --to "postgresql://user:password@host:5432/dbname"
 
 Back up any time with `omlgen export --out backup.json` (add `OMLGEN_ENV=prod` for the live data).
 
+## Deploy (Railway)
+
+`Dockerfile` and `railway.json` in this folder are all Railway needs.
+
+1. New project → **Deploy from GitHub repo** → pick this repo.
+2. Service **Settings → Root Directory**: `content-gen`. Railway then builds the `Dockerfile` and uses
+   `railway.json` (health check `/health`, restart on failure).
+3. **Settings → Region**: Southeast Asia (Singapore) — closest to the Supabase database in Tokyo.
+4. **Variables**:
+
+   | Variable | Value |
+   | --- | --- |
+   | `OMLGEN_PROD_DATABASE_URL` | Supabase Session pooler URL (port 5432) |
+   | `OPENAI_API_KEY` | your key |
+   | `OPENAI_MODEL` | same as local |
+   | `OPENAI_REASONING_EFFORT` | `medium` |
+   | `ADMIN_TOKEN` | long random value (`openssl rand -base64 32`); the site uses the same one |
+
+   `OMLGEN_ENV=prod` is already set by the image; don't set a `PORT` (Railway provides it).
+5. **Settings → Networking → Generate Domain**. That URL is the site's `API_URL` on Vercel.
+
+A deploy goes live only after `/health` confirms the database answers. Check it in a browser:
+`https://<your-domain>.up.railway.app/health` → `{"status":"ok","env":"prod"}`.
+
 ## API (what the website reads)
 
 ```bash
