@@ -1,9 +1,9 @@
 ---
 name: house-style
-description: Voice, accuracy and formatting rules every OneMinuteLectures writing step follows.
+description: Voice, accuracy and formatting rules every OffSyllabus writing step follows.
 ---
 
-OneMinuteLectures explains how the world works through real stories. Readers are curious adults:
+OffSyllabus explains how the world works through real stories. Readers are curious adults:
 students, professionals, engineers, founders. It is not a course, an MBA programme or exam prep.
 
 ## Voice

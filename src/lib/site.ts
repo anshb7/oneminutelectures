@@ -1,10 +1,31 @@
-export const SITE_NAME = "OneMinuteLectures";
+export const SITE_NAME = "OffSyllabus";
+/** Under the icon on a home screen. */
+export const SHORT_NAME = "OffSyllabus";
 export const TAGLINE = "Understand the world through real stories.";
 export const SUPPORTING = "Start with a minute. Go as deep as your curiosity takes you.";
 export const DEFAULT_DESCRIPTION =
   "Big ideas, explained through fascinating case studies. Start with a minute. Go deeper when curiosity strikes.";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+/**
+ * The site's public origin (canonical URLs, share previews, sitemap). NEXT_PUBLIC_SITE_URL if set;
+ * otherwise, on Vercel, the project's production domain (VERCEL_PROJECT_PRODUCTION_URL, provided at build);
+ * otherwise localhost. A value that isn't a full http(s) URL stops the build with a clear message.
+ */
+function resolveSiteUrl(): string {
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || (vercel ? `https://${vercel}` : "") || "http://localhost:3000";
+  let url: URL | null = null;
+  try {
+    url = new URL(raw);
+  } catch {}
+  if (!url || (url.protocol !== "https:" && url.protocol !== "http:")) {
+    throw new Error(`NEXT_PUBLIC_SITE_URL must be a full URL such as https://example.com — got "${raw}".`);
+  }
+  return url.origin; // drops any path or trailing slash
+}
+
+export const SITE_URL = resolveSiteUrl();
 
 /**
  * "preview" (default): the whole site is noindex (kept out of search engines).

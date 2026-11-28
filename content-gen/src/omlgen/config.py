@@ -20,6 +20,12 @@ ENV = os.environ.get("OMLGEN_ENV", "dev").strip().lower()
 if ENV not in ("dev", "prod"):
     raise ValueError(f'OMLGEN_ENV must be "dev" or "prod", not "{ENV}".')
 
+if ENV != "prod" and os.environ.get("OMLGEN_DEPLOYED"):
+    # Set by the Dockerfile. A deployed API on the local SQLite file would serve an empty, throwaway database.
+    raise ValueError(
+        f'OMLGEN_ENV is "{ENV}" on a deployed server. Set OMLGEN_ENV=prod (or remove it) in the host\'s variables.'
+    )
+
 DEV_DATABASE_URL = os.environ.get("OMLGEN_DEV_DATABASE_URL") or f"sqlite:///{ROOT / 'data' / 'omlgen.sqlite3'}"
 PROD_DATABASE_URL = os.environ.get("OMLGEN_PROD_DATABASE_URL", "").strip()
 

@@ -6,7 +6,7 @@ import { ExploreClient } from "@/components/lectures/ExploreClient";
 
 export const metadata: Metadata = {
   title: "Explore stories",
-  description: "Search and filter every OneMinuteLectures case study by topic, company and concept.",
+  description: "Search and filter every OffSyllabus case study by topic, company and concept.",
   alternates: { canonical: "/explore" },
 };
 

@@ -6,7 +6,7 @@ import { LectureCover } from "@/components/ui/LectureCover";
 
 export const metadata: Metadata = {
   title: "Topics",
-  description: "Browse OneMinuteLectures case studies by topic.",
+  description: "Browse OffSyllabus case studies by topic.",
   alternates: { canonical: "/topics" },
 };
 

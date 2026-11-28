@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Why OneMinuteLectures teaches big ideas through real-world case studies, and how each story is built and sourced.",
+    "Why OffSyllabus teaches big ideas through real-world case studies, and how each story is built and sourced.",
   alternates: { canonical: "/about" },
 };
 
@@ -21,7 +21,7 @@ export default function AboutPage() {
           lectures. Sometimes, all it takes is a good story.
         </p>
         <p>
-          OneMinuteLectures starts every idea with something that really happened: a company that changed how it
+          OffSyllabus starts every idea with something that really happened: a company that changed how it
           delivered a product, a price that refused to move, a platform that made switching hard. The story comes
           first. The concept underneath it comes second—once you already care about the answer.
         </p>

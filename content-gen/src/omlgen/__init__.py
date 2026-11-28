@@ -1,1 +1,1 @@
-"""OneMinuteLectures content generation service."""
+"""OffSyllabus content generation service."""

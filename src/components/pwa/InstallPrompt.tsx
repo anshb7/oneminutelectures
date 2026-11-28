@@ -78,7 +78,7 @@ export function InstallPrompt() {
   return (
     <div
       role="dialog"
-      aria-label="Install OneMinuteLectures"
+      aria-label="Install OffSyllabus"
       className="animate-rise fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 rounded-2xl border border-rule bg-paper p-3 pl-4 shadow-[0_10px_30px_-12px_rgb(28_27_25/0.35)] md:hidden"
     >
       <div className="min-w-0 flex-1">

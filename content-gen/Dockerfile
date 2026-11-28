@@ -8,7 +8,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     # Run from source: config.py finds skills/ relative to src/, so the package is not pip-installed.
     PYTHONPATH=/app/src \
     # Production by default; OMLGEN_PROD_DATABASE_URL must be set on the host or startup fails loudly.
-    OMLGEN_ENV=prod
+    OMLGEN_ENV=prod \
+    # Marks a deployed server: OMLGEN_ENV=dev here (e.g. pasted from a local .env) stops with a clear error.
+    OMLGEN_DEPLOYED=1
 
 WORKDIR /app
 

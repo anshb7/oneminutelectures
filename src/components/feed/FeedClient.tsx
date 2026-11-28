@@ -236,7 +236,7 @@ export function FeedClient({ items }: { items: FeedItem[] }) {
   }, []);
 
   const onEndCard = active >= total;
-  const p = onEndCard ? { fg: "#1c1b19", bg: "#f6f1e7", accent: "#a8361b" } : coverPalette(items[active]?.slug ?? "");
+  const p = onEndCard ? { fg: "var(--color-ink)", bg: "var(--color-paper)", accent: "var(--color-accent)" } : coverPalette(items[active]?.slug ?? "");
 
   if (total === 0) {
     return (

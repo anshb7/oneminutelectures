@@ -19,7 +19,7 @@ from . import config, jobs
 from .db import DB
 from .schema import Lecture
 
-app = FastAPI(title="OneMinuteLectures API")
+app = FastAPI(title="OffSyllabus API")
 db = DB(config.DATABASE_URL, env=config.ENV)
 print(f"omlgen API using {db.label}", flush=True)
 db.fail_unfinished_runs("Stopped: the API restarted before this run finished.")

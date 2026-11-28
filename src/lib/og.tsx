@@ -33,8 +33,7 @@ export function ogCard({
             <div style={{ display: "flex", marginTop: 28, fontSize: 30, lineHeight: 1.35, color: "#45423c" }}>{subtitle}</div>
           )}
           <div style={{ marginTop: "auto", display: "flex", alignItems: "center", fontSize: 28 }}>
-            <div style={{ width: 22, height: 22, borderRadius: 11, border: "3px solid #1c1b19", marginRight: 14, display: "flex" }} />
-            OneMinuteLectures
+            OffSyllabus
           </div>
         </div>
       </div>

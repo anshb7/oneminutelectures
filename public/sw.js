@@ -1,8 +1,8 @@
-/* OneMinuteLectures service worker.
+/* OffSyllabus service worker.
  * Pages: network first, so readers always get the latest text; the last copy is kept for offline reading.
  * Build assets (/_next/static, hashed): cache first. Everything else same-origin: stale-while-revalidate.
  * Admin and non-GET requests are never touched. */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `oml-pages-${VERSION}`;
 const ASSETS = `oml-assets-${VERSION}`;
 const PRECACHE = ["/", "/feed", "/offline"];

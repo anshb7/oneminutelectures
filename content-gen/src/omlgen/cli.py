@@ -9,7 +9,7 @@ from .exporter import export_json, import_json
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="omlgen", description="OneMinuteLectures content generation")
+    parser = argparse.ArgumentParser(prog="omlgen", description="OffSyllabus content generation")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("generate", help="research and write a new lecture draft")

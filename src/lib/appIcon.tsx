@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 /**
- * The clock-tick mark from the wordmark, drawn as a PNG for home screens.
+ * The clock-tick mark, drawn as a PNG for home screens.
  * `inset` shrinks the glyph so maskable icons keep it inside the safe zone.
  */
 export function appIconResponse(size: number, inset = 0.16) {

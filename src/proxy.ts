@@ -13,7 +13,7 @@ export function proxy(request: NextRequest) {
   if (token && password === token) return NextResponse.next();
   return new NextResponse("Admin login required", {
     status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="OneMinuteLectures admin"' },
+    headers: { "WWW-Authenticate": 'Basic realm="OffSyllabus admin"' },
   });
 }
 

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` utilities follow the resolved theme on <html data-theme>, not just the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-paper: #f6f1e7;
   --color-paper-2: #efe8da;
@@ -36,6 +39,28 @@
   @keyframes shimmer {
     0%, 100% { opacity: 0.55; }
     50% { opacity: 1; }
+  }
+}
+
+
+/*
+ * Dark theme (the default): the same tokens, re-pointed. Every component uses the tokens, so this is the whole theme.
+ * <html data-theme="dark"> is server-rendered; the script in layout.tsx switches to light before first paint
+ * if the reader chose it.
+ */
+@layer base {
+  :root { color-scheme: light; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-paper: #161513;
+    --color-paper-2: #1d1b18;
+    --color-paper-3: #26231f;
+    --color-ink: #ece6da;
+    --color-ink-2: #c2bbae;
+    --color-ink-3: #968f82;
+    --color-rule: #36322c;
+    --color-accent: #e27a57;
+    --color-accent-soft: #3d241b;
   }
 }
 

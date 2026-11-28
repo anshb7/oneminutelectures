@@ -18,8 +18,8 @@ const when = (iso: string) =>
 const STATUS_STYLE: Record<Run["status"], string> = {
   queued: "bg-paper-3 text-ink-2",
   running: "bg-accent-soft text-accent",
-  succeeded: "bg-[#dfe8d8] text-[#35552a]",
-  failed: "bg-[#f3d9d4] text-[#8a2a1a]",
+  succeeded: "bg-[#dfe8d8] text-[#35552a] dark:bg-[#24331f] dark:text-[#a9c99a]",
+  failed: "bg-[#f3d9d4] text-[#8a2a1a] dark:bg-[#3d1f1a] dark:text-[#eba293]",
 };
 
 function sum(runs: Run[], pick: (r: Run) => number) {
@@ -147,7 +147,7 @@ export default async function AdminPage() {
                           </>
                         )}
                       </p>
-                      {r.error && <p className="mt-1 text-[#8a2a1a]">{r.error}</p>}
+                      {r.error && <p className="mt-1 text-[#8a2a1a] dark:text-[#eba293]">{r.error}</p>}
                       {r.steps.length > 0 && (
                         <details className="mt-2">
                           <summary className="cursor-pointer text-ink-3">Cost by step</summary>

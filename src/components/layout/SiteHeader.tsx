@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Bookmark, GalleryVerticalEnd, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Wordmark } from "./Wordmark";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const NAV = [
   { href: "/explore", label: "Explore" },
@@ -31,7 +32,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-rule/80 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur-sm supports-[backdrop-filter]:bg-paper/75">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-        <Link href="/" className="rounded-sm" aria-label="OneMinuteLectures home">
+        <Link href="/" className="rounded-sm" aria-label="OffSyllabus home">
           <Wordmark />
         </Link>
 
@@ -63,18 +64,22 @@ export function SiteHeader() {
             <Bookmark className="size-3.5" aria-hidden />
             Saved
           </Link>
+          <ThemeToggle className="ml-1" />
         </nav>
 
-        <button
+        <div className="-mr-2 flex items-center gap-1 md:hidden">
+          <ThemeToggle className="size-10" />
+          <button
           type="button"
-          className="-mr-2 inline-flex size-10 items-center justify-center rounded-full text-ink md:hidden"
+          className="inline-flex size-10 items-center justify-center rounded-full text-ink"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
-        </button>
+          </button>
+        </div>
       </div>
 
       {open && (

@@ -1,4 +1,4 @@
-# omlgen — OneMinuteLectures content generation
+# omlgen — OffSyllabus content generation
 
 Researches and writes lectures with the OpenAI Responses API, stores them in a database (SQLite locally,
 Postgres when deployed), and serves them to the website. Every generated lecture is **published straight
