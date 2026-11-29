@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, Share, X } from "lucide-react";
+import posthog from "posthog-js";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -97,8 +98,12 @@ export function InstallPrompt() {
           onClick={async () => {
             await event.prompt();
             const { outcome } = await event.userChoice;
-            if (outcome === "accepted") setMode("hidden");
-            else dismiss();
+            if (outcome === "accepted") {
+              if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+                posthog.capture("pwa_install_completed");
+              }
+              setMode("hidden");
+            } else dismiss();
           }}
           className="pressable inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-medium text-paper"
         >

@@ -1,6 +1,7 @@
 "use client";
 
 import { Bookmark, BookmarkCheck } from "lucide-react";
+import posthog from "posthog-js";
 import { toggleBookmark, useBookmarks, useHydrated } from "@/lib/bookmarks";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,9 @@ export function BookmarkButton({
         e.preventDefault();
         e.stopPropagation();
         toggleBookmark(slug);
+        if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+          posthog.capture("lecture_bookmark_toggled", { lecture_slug: slug, action: saved ? "removed" : "saved" });
+        }
       }}
       aria-pressed={saved}
       aria-label={variant === "icon" ? (saved ? `Remove “${title}” from saved` : `Save “${title}”`) : undefined}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type UIEvent } from "react";
 import {
   ArrowRight,
@@ -170,6 +171,9 @@ export function FeedClient({ items }: { items: FeedItem[] }) {
   const onSave = useCallback(
     (slug: string, wasSaved: boolean) => {
       toggleBookmark(slug);
+      if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+        posthog.capture("feed_lecture_bookmark_toggled", { lecture_slug: slug, action: wasSaved ? "removed" : "saved" });
+      }
       flash(wasSaved ? "Removed from saved" : "Saved for later");
     },
     [flash],
@@ -181,6 +185,9 @@ export function FeedClient({ items }: { items: FeedItem[] }) {
       if (typeof navigator.share === "function") {
         try {
           await navigator.share({ title: item.title, text: item.hook, url });
+          if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+            posthog.capture("feed_lecture_shared", { lecture_slug: item.slug, method: "native" });
+          }
           return;
         } catch (err) {
           if ((err as DOMException)?.name === "AbortError") return;
@@ -188,6 +195,9 @@ export function FeedClient({ items }: { items: FeedItem[] }) {
       }
       try {
         await navigator.clipboard.writeText(url);
+        if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+          posthog.capture("feed_lecture_shared", { lecture_slug: item.slug, method: "clipboard" });
+        }
         flash("Link copied");
       } catch {
         flash("Couldn’t copy the link");
@@ -552,6 +562,11 @@ const Reel = memo(function Reel({ item, index, saved, onSave, onShare, onNext, o
             <div className="mt-8 flex flex-col gap-3">
               <Link
                 href={deeperHref}
+                onClick={() => {
+                  if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+                    posthog.capture("feed_deep_reading_started", { lecture_slug: item.slug, placement: "end_card" });
+                  }
+                }}
                 className="pressable inline-flex h-12 items-center justify-between gap-3 rounded-full px-6 text-[0.9375rem] font-medium"
                 style={{ background: p.fg, color: p.bg }}
               >
@@ -602,6 +617,11 @@ const Reel = memo(function Reel({ item, index, saved, onSave, onShare, onNext, o
         <div className="mx-auto flex max-w-[520px] items-center gap-2 px-4">
           <Link
             href={deeperHref}
+            onClick={() => {
+              if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+                posthog.capture("feed_deep_reading_started", { lecture_slug: item.slug, placement: "action_bar" });
+              }
+            }}
             className="pressable inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium backdrop-blur-sm"
             style={{ background: `color-mix(in srgb, ${p.fg} 14%, transparent)` }}
           >
