@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Share2 } from "lucide-react";
+import posthog from "posthog-js";
 
 type Status = "idle" | "copied" | "error";
 
@@ -23,6 +24,9 @@ export function ShareButton({ title, text }: { title: string; text?: string }) {
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title, text, url });
+        if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+          posthog.capture("lecture_shared", { method: "native" });
+        }
         return;
       } catch (err) {
         if ((err as DOMException)?.name === "AbortError") return; // user closed the sheet
@@ -30,6 +34,9 @@ export function ShareButton({ title, text }: { title: string; text?: string }) {
     }
     try {
       await navigator.clipboard.writeText(url);
+      if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+        posthog.capture("lecture_shared", { method: "clipboard" });
+      }
       flash("copied");
     } catch {
       flash("error");

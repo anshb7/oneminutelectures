@@ -11,6 +11,9 @@ load_dotenv(ROOT / ".env")
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "")
 OPENAI_REASONING_EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "medium")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+POSTHOG_PROJECT_API_KEY = os.environ.get("POSTHOG_PROJECT_API_KEY", "")
+POSTHOG_LOGS_TOKEN = os.environ.get("POSTHOG_LOGS_TOKEN", "")
+POSTHOG_HOST = os.environ.get("POSTHOG_HOST", "")
 
 # ------------------------------------------------------------------ database
 # OMLGEN_ENV picks the database:

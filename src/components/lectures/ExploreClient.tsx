@@ -3,6 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Bookmark, Search, X } from "lucide-react";
+import posthog from "posthog-js";
 import type { LectureSummary } from "@/lib/types";
 import { useBookmarks, useHydrated } from "@/lib/bookmarks";
 import { cn, conceptLabel } from "@/lib/utils";
@@ -80,9 +81,15 @@ export function ExploreClient({ lectures, topics }: { lectures: LectureSummary[]
     .map(({ l }) => l);
 
   const hasFilters = Boolean(query.trim() || topic || savedOnly);
+  const selectTopic = (nextTopic: string | null) => {
+    if (nextTopic !== topic && process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+      posthog.capture("explore_topic_filter_changed", { topic_slug: nextTopic, action: nextTopic ? "applied" : "cleared" });
+    }
+    setTopic(nextTopic);
+  };
   const clearAll = () => {
     setQuery("");
-    setTopic(null);
+    selectTopic(null);
     setSavedOnly(false);
   };
 
@@ -122,7 +129,7 @@ export function ExploreClient({ lectures, topics }: { lectures: LectureSummary[]
         </form>
 
         <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by topic">
-          <button type="button" className={chip(topic === null)} aria-pressed={topic === null} onClick={() => setTopic(null)}>
+          <button type="button" className={chip(topic === null)} aria-pressed={topic === null} onClick={() => selectTopic(null)}>
             All topics
           </button>
           {topics.map((t) => (
@@ -131,7 +138,7 @@ export function ExploreClient({ lectures, topics }: { lectures: LectureSummary[]
               type="button"
               className={chip(topic === t.slug)}
               aria-pressed={topic === t.slug}
-              onClick={() => setTopic(topic === t.slug ? null : t.slug)}
+              onClick={() => selectTopic(topic === t.slug ? null : t.slug)}
             >
               {t.name}
               <span className="tabular-nums opacity-60">{t.count}</span>

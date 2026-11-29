@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
+import posthog from "posthog-js";
 import type { Depth } from "@/lib/types";
 import { DEPTH_LABELS } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,9 @@ export function DepthReader({ panels, minutes }: { panels: Record<Depth, ReactNo
   }, []);
 
   const setDepth = useCallback((d: Depth, opts: { scroll?: boolean } = {}) => {
+    if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+      posthog.capture("reading_depth_selected", { depth: d });
+    }
     setAnimate(true);
     setDepthState(d);
     const url = new URL(window.location.href);
