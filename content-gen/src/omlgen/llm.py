@@ -88,7 +88,8 @@ class OpenAILLM:
         visited = set()
         for item in searches:
             if item.action.type == "search":
-                visited.update(s.url for s in item.action.sources or [])
+                # Data sources such as the built-in finance API have no URL, so they can't be cited; skip them.
+                visited.update(s.url for s in item.action.sources or [] if getattr(s, "url", None))
             elif getattr(item.action, "url", None):
                 visited.add(item.action.url)
         return response.output_parsed, visited
