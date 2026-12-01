@@ -7,6 +7,7 @@ source ids, and the finished lecture must have no unresolved citations.
 """
 
 import json
+from datetime import date
 
 from pydantic import BaseModel
 from w3lib.url import canonicalize_url
@@ -31,8 +32,10 @@ def depth(sections: Sections) -> SectionedDepth:
     )
 
 
-def generate(llm, *, topic: str, category: str, log=print) -> Lecture:
-    brief = block("Brief", {"topic": topic, "category": category})
+def generate(llm, *, topic: str, category: str, log=print, today: date | None = None) -> Lecture:
+    today = today or date.today()
+    # The date tells every step what "now" is, so recent stories aren't written from the model's training cutoff.
+    brief = block("Brief", {"topic": topic, "category": category, "today": today.isoformat()})
 
     log("· research")
     research, visited = llm.generate("research", brief, Research, web_search=True)
@@ -73,6 +76,7 @@ def generate(llm, *, topic: str, category: str, log=print) -> Lecture:
         cover=framing.cover.model_copy(update={"variant": framing.cover.variant % 4}),
         sources=[s for s in sources if s.id in cited],
         editorial_notes=[],
+        research_verified_on=today.isoformat(),
     )
 
     log("· editorial-review")

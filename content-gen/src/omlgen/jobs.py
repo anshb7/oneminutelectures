@@ -22,8 +22,8 @@ def run(db: DB, run_id: int, log=print) -> None:
     posthog_logger.info("lecture_generation_started", extra={"run_id": run_id, "model": row.model})
     try:
         lecture = generate(llm, topic=row.topic, category=row.category, log=log)
-        # No human review step: a lecture goes live as soon as it is generated (the site labels it AI-generated).
-        lecture = db.publish(db.save(lecture).slug)
+        # Saved as a draft: it goes live only when an editor publishes it from the admin panel.
+        lecture = db.save(lecture)
         db.update_run(run_id, status="succeeded", slug=lecture.slug)
         posthog_logger.info("lecture_generation_completed", extra={"run_id": run_id, "status": "succeeded"})
     except Exception as e:

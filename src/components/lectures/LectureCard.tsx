@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { LectureSummary } from "@/lib/types";
 import { LectureCover } from "@/components/ui/LectureCover";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
-import { cn } from "@/lib/utils";
+import { cn, formatShortDate } from "@/lib/utils";
 
 /** Shared card used on the homepage, Explore and topic pages. Safe to render from client or server. */
 export function LectureCard({ lecture, className, headingLevel = 3 }: { lecture: LectureSummary; className?: string; headingLevel?: 2 | 3 }) {
@@ -31,6 +31,16 @@ export function LectureCard({ lecture, className, headingLevel = 3 }: { lecture:
           </Link>
         </H>
         <p className="mt-3 text-[0.96875rem] leading-relaxed text-ink-2">{lecture.hook}</p>
+        <p className="mt-auto flex items-center gap-2 pt-4 text-xs text-ink-3">
+          {lecture.status === "draft" ? (
+            <span className="rounded-full bg-paper-3 px-2 py-0.5 font-medium text-ink-2">Draft</span>
+          ) : (
+            lecture.isNew && <span className="rounded-full bg-accent-soft px-2 py-0.5 font-medium text-accent">New</span>
+          )}
+          {lecture.published_at && (
+            <time dateTime={lecture.published_at}>Added {formatShortDate(lecture.published_at)}</time>
+          )}
+        </p>
       </div>
     </article>
   );

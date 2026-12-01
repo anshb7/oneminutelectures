@@ -22,6 +22,13 @@ usually a company and a question about it; research the real-world case behind i
 - Each fact lists the source ids that directly support it. Record figures exactly as the source
   states them, with units and the period they cover.
 
+## Dates and recent events
+- The brief gives today's date. Treat it as now; do not assume your own knowledge is current.
+- For anything that changes over time (share price, latest results, who runs the company, whether a
+  plan worked), search for the most recent information and record the date it applies to in the fact
+  ("as of November 2026, ..."). Prefer the latest filing or results release over older coverage.
+- If the story is still unfolding, record that as a fact too, so the writers don't present it as settled.
+
 ## Myths
 - List in `myths_to_avoid` popular claims about this case that the sources do not support.
 - If you cannot find support for something, leave it out.

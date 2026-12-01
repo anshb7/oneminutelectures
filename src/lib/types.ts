@@ -105,4 +105,8 @@ export interface LectureSummary {
   reading_time_minutes: ReadingTimes;
   status: LectureStatus;
   cover: CoverSpec | null;
+  /** ISO date the lecture went live; null for drafts. */
+  published_at: string | null;
+  /** Published within the last NEW_FOR_DAYS days. */
+  isNew: boolean;
 }

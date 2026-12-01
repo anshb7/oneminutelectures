@@ -1,4 +1,5 @@
 import "server-only";
+import type { Lecture } from "./types";
 
 /** Server-side calls to the content API's admin routes. The token never reaches the browser. */
 const API_URL = (process.env.API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -39,6 +40,34 @@ async function admin(path: string, init?: RequestInit): Promise<Response> {
 
 export async function getRuns(): Promise<Run[]> {
   return (await admin("/admin/runs")).json();
+}
+
+/** Which database the API uses. From dev, Publish copies the lecture to the live (production) database. */
+export async function getApiEnv(): Promise<{ env: "dev" | "prod"; can_publish_live: boolean }> {
+  return (await admin("/admin/env")).json();
+}
+
+export async function getDrafts(): Promise<Lecture[]> {
+  return (await admin("/admin/drafts")).json();
+}
+
+/** Any lecture, draft or published. Undefined if there is none with this slug. */
+export async function getAnyLecture(slug: string): Promise<Lecture | undefined> {
+  const res = await fetch(`${API_URL}/admin/lectures/${encodeURIComponent(slug)}`, {
+    cache: "no-store",
+    headers: { Authorization: `Bearer ${process.env.ADMIN_TOKEN}` },
+  });
+  if (res.status === 404) return undefined;
+  if (!res.ok) throw new Error(`Content API ${res.status}: ${await res.text()}`);
+  return res.json();
+}
+
+export async function publishLecture(slug: string): Promise<void> {
+  await admin(`/admin/lectures/${encodeURIComponent(slug)}/publish`, { method: "POST" });
+}
+
+export async function rejectLecture(slug: string): Promise<void> {
+  await admin(`/admin/lectures/${encodeURIComponent(slug)}`, { method: "DELETE" });
 }
 
 export async function startRuns(topics: string[], category: string): Promise<number[]> {

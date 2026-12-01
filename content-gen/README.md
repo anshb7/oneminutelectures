@@ -1,8 +1,13 @@
 # omlgen — OffSyllabus content generation
 
 Researches and writes lectures with the OpenAI Responses API, stores them in a database (SQLite locally,
-Postgres when deployed), and serves them to the website. Every generated lecture is **published straight
-away** and gets a permanent id (`OML-0001`, `OML-0002`, …); the site labels stories as AI-generated.
+Postgres when deployed), and serves them to the website. Every generated lecture is saved as a **draft** and
+gets a permanent id (`OML-0001`, `OML-0002`, …). Drafts never reach the public site: review them in the admin
+panel (`/admin` → *Waiting for review*) and press **Publish** or **Reject**. The site labels stories as AI-generated.
+
+**Locally (`OMLGEN_ENV=dev`)** the API also serves drafts, so a new lecture shows up on `localhost:3000` everywhere
+(cards, feed, its own page) marked *Draft*, exactly as it will look. **Publish to live site** in the local `/admin`
+copies it into the production database (needs `OMLGEN_PROD_DATABASE_URL`), where it goes live within a minute.
 
 ## Setup
 
@@ -20,7 +25,7 @@ omlgen models                 # models your key can use
 omlgen generate --topic "Why Southwest flew only one aircraft type" --category "Business & Strategy"
 omlgen list
 omlgen show <slug>                                           # full lecture JSON, incl. editor notes
-omlgen publish <slug>                                        # for imported drafts
+omlgen publish <slug>                                        # same as Publish in /admin
 omlgen export --out lectures.json                            # drafts + published
 omlgen export --out lectures.json --published-only
 ```
@@ -92,9 +97,12 @@ uvicorn omlgen.api:app --reload          # http://localhost:8000, docs at /docs
 
 | Route | Returns |
 | --- | --- |
-| `GET /lectures` | all lectures, in site order |
-| `GET /lectures?status=published` | published lectures only |
-| `GET /lectures/{slug}` | one lecture (404 if missing) |
+| `GET /lectures` | published lectures, in site order (drafts are never public) |
+| `GET /lectures/{slug}` | one published lecture (404 if missing or a draft) |
+| `GET /admin/drafts` | lectures waiting for review (admin) |
+| `GET /admin/lectures/{slug}` | one lecture, draft or published (admin) |
+| `POST /admin/lectures/{slug}/publish` | approve a draft: it goes live (admin) |
+| `DELETE /admin/lectures/{slug}` | reject a draft: it is deleted; published lectures can't be (admin) |
 | `GET /admin/runs` | every generation run with tokens and cost per step (admin) |
 | `POST /admin/runs` | `{"topics": [...], "category": "..."}` queues one run per topic (admin) |
 

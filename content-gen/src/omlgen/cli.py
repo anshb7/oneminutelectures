@@ -21,7 +21,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("show", help="print a lecture as JSON")
     p.add_argument("slug")
 
-    p = sub.add_parser("publish", help="mark a draft (e.g. an imported one) as published")
+    p = sub.add_parser("publish", help="publish a draft (it goes live on the site)")
     p.add_argument("slug")
 
     p = sub.add_parser("import", help="import a site content JSON file")
@@ -50,7 +50,8 @@ def main(argv: list[str] | None = None) -> None:
         run = db.get_run(run_id)
         lecture = db.get(run.slug)
         cost = f"${run.cost_usd:.4f}" if run.cost_usd is not None else "unknown (no price for this model)"
-        print(f"Published '{lecture.slug}': {lecture.title} ({len(lecture.sources)} sources, cost {cost})")
+        print(f"Draft '{lecture.slug}': {lecture.title} ({len(lecture.sources)} sources, cost {cost})")
+        print("Review and publish it at /admin, or run: omlgen publish " + lecture.slug)
 
     elif args.cmd == "list":
         for lecture in db.all():

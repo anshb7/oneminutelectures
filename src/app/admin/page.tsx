@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getRuns, type Run } from "@/lib/admin";
+import { getApiEnv, getDrafts, getRuns, type Run } from "@/lib/admin";
 import { getTopics } from "@/lib/content";
 import { TOPIC_INTROS } from "@/lib/site";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { SubmitButton } from "@/components/admin/SubmitButton";
+import { ReviewButtons } from "@/components/admin/ReviewButtons";
+import { LectureCover } from "@/components/ui/LectureCover";
 import { cn } from "@/lib/utils";
 import { generateLectures } from "./actions";
 
@@ -27,7 +29,9 @@ function sum(runs: Run[], pick: (r: Run) => number) {
 }
 
 export default async function AdminPage() {
-  const [runs, topics] = await Promise.all([getRuns(), getTopics()]);
+  const [runs, topics, drafts, api] = await Promise.all([getRuns(), getTopics(), getDrafts(), getApiEnv()]);
+  const fromDev = api.env === "dev";
+  const draftSlugs = new Set(drafts.map((d) => d.slug));
   // Categories the site has an introduction for, plus any already used by a lecture.
   const categories = [...new Set([...Object.keys(TOPIC_INTROS), ...topics.map((t) => t.name)])];
   const priced = runs.filter((r) => r.cost_usd !== null);
@@ -42,6 +46,45 @@ export default async function AdminPage() {
       <AutoRefresh active={active} />
       <p className="eyebrow text-accent">Admin</p>
       <h1 className="display mt-3 text-5xl">Generation &amp; costs</h1>
+      <p className="mt-3 text-sm text-ink-3">
+        {fromDev
+          ? "Dev database (local). New lectures show on this local site as drafts; Publish sends them to the live site."
+          : "Production database. New lectures stay hidden until you publish them."}
+      </p>
+
+      {/* Review queue: generated lectures wait here until published */}
+      <section aria-labelledby="review-heading" className="mt-10">
+        <h2 id="review-heading" className="font-serif text-2xl">
+          Waiting for review <span className="text-ink-3">({drafts.length})</span>
+        </h2>
+        {drafts.length === 0 ? (
+          <p className="mt-3 text-ink-2">Nothing to review. New lectures land here as drafts and go live only when you publish them.</p>
+        ) : (
+          <ul className="mt-5 divide-y divide-rule border-y border-rule">
+            {drafts.map((d) => (
+              <li key={d.slug} className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center">
+                <LectureCover slug={d.slug} cover={d.cover} className="aspect-[4/3] w-28 shrink-0 rounded-[4px]" />
+                <div className="min-w-0 flex-1">
+                  <p className="eyebrow text-ink-3">{d.category} · {d.company}</p>
+                  <Link href={`/admin/review/${d.slug}`} className="mt-1 block font-serif text-xl text-ink hover:text-accent">
+                    {d.title}
+                  </Link>
+                  <p className="mt-1 text-sm text-ink-3">
+                    {d.sources.length} sources
+                    {d.editorial_notes.length > 0 && ` · ${d.editorial_notes.length} notes to check`}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Link href={`/admin/review/${d.slug}`} className="link-underline text-sm">
+                    Read
+                  </Link>
+                  <ReviewButtons slug={d.slug} title={d.title} fromDev={fromDev && api.can_publish_live} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {/* Totals */}
       <dl className="mt-10 grid gap-px overflow-hidden rounded-[8px] border border-rule bg-rule sm:grid-cols-4">
@@ -68,7 +111,8 @@ export default async function AdminPage() {
       <section aria-labelledby="generate-heading" className="mt-14 rounded-[8px] border border-rule bg-paper-2/50 p-6 sm:p-8">
         <h2 id="generate-heading" className="font-serif text-2xl">Generate lectures</h2>
         <p className="mt-1 text-sm text-ink-3">
-          One topic per line. Runs go one at a time in the background; this page updates while they run.
+          One topic per line. Runs go one at a time in the background; this page updates while they run. Each
+          finished lecture waits above as a draft until you publish it.
         </p>
         <form action={generateLectures} className="mt-6 grid gap-5">
           <label className="grid gap-2">
@@ -141,9 +185,15 @@ export default async function AdminPage() {
                         {r.slug && (
                           <>
                             {" · "}
-                            <Link href={`/lectures/${r.slug}`} className="link-underline">
-                              view lecture
-                            </Link>
+                            {draftSlugs.has(r.slug) ? (
+                              <Link href={`/admin/review/${r.slug}`} className="link-underline">
+                                review draft
+                              </Link>
+                            ) : (
+                              <Link href={`/lectures/${r.slug}`} className="link-underline">
+                                view lecture
+                              </Link>
+                            )}
                           </>
                         )}
                       </p>

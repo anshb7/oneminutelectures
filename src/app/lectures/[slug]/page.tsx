@@ -68,6 +68,16 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
     <>
       <ReadingProgress targetId="lecture-article" />
 
+      {lecture.status === "draft" && (
+        // Only reachable locally: the dev API serves drafts so you can see them in place before publishing.
+        <div className="border-b border-rule bg-accent-soft px-5 py-2.5 text-center text-sm text-accent">
+          Draft — only visible on your local site.{" "}
+          <Link href={`/admin/review/${lecture.slug}`} className="font-medium underline underline-offset-2">
+            Review and publish
+          </Link>
+        </div>
+      )}
+
       <article id="lecture-article" className="pb-8">
         {/* Header */}
         <header className="mx-auto max-w-4xl px-5 pt-12 text-center sm:px-8 md:pt-20">

@@ -1,10 +1,11 @@
 "use server";
 
 import { SeverityNumber } from "@opentelemetry/api-logs";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { loggerProvider, posthogLogger } from "../../../instrumentation";
-import { startRuns } from "@/lib/admin";
+import { publishLecture, rejectLecture, startRuns } from "@/lib/admin";
 
 export async function generateLectures(formData: FormData) {
   const topics = String(formData.get("topics") ?? "")
@@ -24,4 +25,19 @@ export async function generateLectures(formData: FormData) {
   });
 
   revalidatePath("/admin");
+}
+
+/** Approve a draft. updateTag makes the very next page view fetch fresh lectures, so it shows up at once. */
+export async function publishDraft(slug: string) {
+  await publishLecture(slug);
+  updateTag("lectures");
+  revalidatePath("/admin");
+  redirect(`/lectures/${slug}`);
+}
+
+/** Reject a draft: it is deleted and never appears on the site. */
+export async function rejectDraft(slug: string) {
+  await rejectLecture(slug);
+  revalidatePath("/admin");
+  redirect("/admin");
 }

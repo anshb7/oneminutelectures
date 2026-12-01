@@ -15,14 +15,14 @@ const REFRESH_SECONDS = 60;
 /**
  * Every page reads lectures from the API. Responses are cached for REFRESH_SECONDS, so the API (and the
  * database behind it) is asked at most about once a minute instead of on every page view; `cache` makes
- * all calls within one render share a single request. Preview shows drafts and published lectures;
- * production shows published only.
+ * all calls within one render share a single request. The public API serves published lectures only;
+ * drafts are reviewed in the admin panel (/admin) and appear here once published.
  */
 const getLectures = cache(async (): Promise<Lecture[]> => {
   // Render on request instead of at build time, so `next build` never needs the API to be up.
   // The fetch below is still cached for REFRESH_SECONDS.
   await connection();
-  const url = `${API_URL}/lectures${IS_PREVIEW ? "" : "?status=published"}`;
+  const url = `${API_URL}/lectures?status=published`;
   const res = await fetch(url, { next: { revalidate: REFRESH_SECONDS, tags: ["lectures"] } });
   if (!res.ok) throw new Error(`Content API returned ${res.status} for ${url}`);
   return validateLectures(await res.json());
@@ -46,6 +46,15 @@ export function isIndexable(lecture: Lecture): boolean {
   return !IS_PREVIEW && lecture.status === "published";
 }
 
+/** How long a lecture is labelled "New" after it is published. */
+const NEW_FOR_DAYS = 7;
+
+function isNew(publishedAt: string | null): boolean {
+  if (!publishedAt) return false;
+  const age = Date.now() - new Date(`${publishedAt}T00:00:00Z`).getTime();
+  return age >= 0 && age < NEW_FOR_DAYS * 86_400_000;
+}
+
 export function toSummary(l: Lecture): LectureSummary {
   return {
     slug: l.slug,
@@ -60,6 +69,8 @@ export function toSummary(l: Lecture): LectureSummary {
     reading_time_minutes: l.reading_time_minutes,
     status: l.status,
     cover: l.cover ?? null,
+    published_at: l.published_at,
+    isNew: isNew(l.published_at),
   };
 }
 

@@ -143,6 +143,12 @@ class DB:
         })
         return self.save(lecture)
 
+    def delete(self, slug: str) -> None:
+        with Session(self.engine) as s, s.begin():
+            row = s.scalar(select(LectureRow).where(LectureRow.slug == slug))
+            if row is not None:
+                s.delete(row)
+
     # ------------------------------------------------------------------ runs
 
     def create_run(self, topic: str, category: str, model: str) -> int:

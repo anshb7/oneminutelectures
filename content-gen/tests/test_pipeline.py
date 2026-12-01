@@ -1,6 +1,8 @@
 """Offline tests with a fake LLM: no API key or network needed."""
 
 
+from datetime import date
+
 import pytest
 from openai.lib._pydantic import to_strict_json_schema
 
@@ -18,10 +20,12 @@ class FakeLLM:
         self.model = model
         self.cite = cite
         self.skills: list[str] = []
+        self.inputs: list[str] = []
         self.usage: list[dict] = []
 
     def generate(self, skill, input, schema, *, web_search=False):
         self.skills.append(skill)
+        self.inputs.append(input)
         self.usage.append({"step": skill, "input_tokens": 1000, "cached_input_tokens": 0, "output_tokens": 100,
                            "reasoning_tokens": 50, "web_searches": 2 if web_search else 0, "cost_usd": 0.01})
         outputs = {
@@ -48,7 +52,8 @@ class FakeLLM:
 
 def test_generate_builds_a_grounded_draft():
     llm = FakeLLM()
-    lecture = generate(llm, topic="Why Example holds a price", category="Business & Strategy", log=lambda _: None)
+    lecture = generate(llm, topic="Why Example holds a price", category="Business & Strategy", log=lambda _: None,
+                       today=date(2026, 12, 2))
 
     assert llm.skills == ["research", "one-minute", "five-minute", "deep-dive", "framing", "editorial-review"]
     assert lecture.company == "Example"
@@ -57,6 +62,8 @@ def test_generate_builds_a_grounded_draft():
     assert lecture.one_minute.estimated_word_count == 8
     assert lecture.editorial_notes == ["Confirm the 1985 date."]
     assert lecture.unresolved_citations() == []
+    assert lecture.research_verified_on == "2026-12-02"
+    assert '"today": "2026-12-02"' in llm.inputs[0], "every step knows today's date"
     assert lecture.cover == Cover(motif="steady", palette="sky", variant=2), "variant is kept in 0-3"
 
 
@@ -161,10 +168,68 @@ def test_run_records_usage_and_cost(tmp_path, monkeypatch):
     run = db.get_run(run_id)
     assert run.status == "succeeded" and run.slug == "example-pricing"
     lecture = db.get("example-pricing")
-    assert lecture.status == "published" and lecture.published_at, "generated lectures go live straight away"
+    assert lecture.status == "draft" and lecture.published_at is None, "generated lectures wait for review"
     assert [s["step"] for s in run.steps][0] == "research" and len(run.steps) == 6
     assert run.cost_usd == pytest.approx(0.06) and run.finished_at
     assert db.get("example-pricing") is not None
+
+
+def test_drafts_stay_off_the_public_api_until_published(tmp_path, monkeypatch):
+    from fastapi import HTTPException
+    from omlgen import config
+
+    # api.py opens its database on import; point it at a throwaway file.
+    monkeypatch.setattr(config, "DATABASE_URL", f"sqlite:///{tmp_path / 'api.sqlite3'}")
+    from omlgen import api
+
+    db = DB(f"sqlite:///{tmp_path / 'test.sqlite3'}")
+    monkeypatch.setattr(api, "db", db)
+    monkeypatch.setattr(config, "ENV", "prod")
+    monkeypatch.setattr(api, "PUBLIC", ("published",))
+    draft = db.save(make_lecture())
+
+    assert api.list_lectures() == [] and [l.slug for l in api.list_drafts()] == [draft.slug]
+    with pytest.raises(HTTPException) as e:
+        api.get_lecture(draft.slug)
+    assert e.value.status_code == 404
+    assert api.get_any_lecture(draft.slug).slug == draft.slug
+
+    assert api.publish_lecture(draft.slug).status == "published"
+    assert [l.slug for l in api.list_lectures()] == [draft.slug] and api.list_drafts() == []
+    with pytest.raises(HTTPException) as e:
+        api.reject_lecture(draft.slug)
+    assert e.value.status_code == 409, "published lectures can't be rejected"
+
+    rejected = db.save(make_lecture().model_copy(update={"slug": "example-rejected"}))
+    api.reject_lecture(rejected.slug)
+    assert db.get(rejected.slug) is None
+
+
+def test_dev_shows_drafts_locally_and_publishes_them_to_prod(tmp_path, monkeypatch):
+    from omlgen import config
+
+    monkeypatch.setattr(config, "DATABASE_URL", f"sqlite:///{tmp_path / 'api.sqlite3'}")
+    from omlgen import api
+
+    dev = DB(f"sqlite:///{tmp_path / 'dev.sqlite3'}")
+    live_url = f"sqlite:///{tmp_path / 'live.sqlite3'}"
+    live = DB(live_url)
+    live.save(make_lecture().model_copy(update={"slug": "already-live"}))  # so the ids differ between databases
+    monkeypatch.setattr(api, "db", dev)
+    monkeypatch.setattr(config, "ENV", "dev")
+    monkeypatch.setattr(config, "PROD_DATABASE_URL", live_url)
+    monkeypatch.setattr(api, "PUBLIC", ("draft", "published"))
+    monkeypatch.setattr(api, "_prod_db", None)
+    draft = dev.save(make_lecture())
+
+    assert [l.slug for l in api.list_lectures()] == [draft.slug], "the local site shows drafts"
+    assert api.get_lecture(draft.slug).status == "draft"
+    assert live.get(draft.slug) is None
+
+    published = api.publish_lecture(draft.slug)
+    assert published.status == "published" and published.published_at and published.id == "OML-0002"
+    assert live.get(draft.slug) == published, "publishing from dev puts it in the production database"
+    assert dev.get(draft.slug).status == "published"
 
 
 def test_failed_run_still_records_what_it_spent(tmp_path, monkeypatch):
