@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { LectureCover, coverPalette } from "@/components/ui/LectureCover";
 import { toggleBookmark, useBookmarks } from "@/lib/bookmarks";
+import type { CoverSpec } from "@/lib/covers";
 import { cn } from "@/lib/utils";
 
 export interface FeedItem {
@@ -34,6 +35,7 @@ export interface FeedItem {
   /** Number of cited sources, shown with the AI disclosure. */
   sources: number;
   fiveMinutes: number;
+  cover: CoverSpec | null;
 }
 
 const HINT_KEY = "oml:feed-hint:v1";
@@ -246,7 +248,7 @@ export function FeedClient({ items }: { items: FeedItem[] }) {
   }, []);
 
   const onEndCard = active >= total;
-  const p = onEndCard ? { fg: "var(--color-ink)", bg: "var(--color-paper)", accent: "var(--color-accent)" } : coverPalette(items[active]?.slug ?? "");
+  const p = onEndCard ? { fg: "var(--color-ink)", bg: "var(--color-paper)", accent: "var(--color-accent)" } : coverPalette(items[active]?.slug ?? "", items[active]?.cover);
 
   if (total === 0) {
     return (
@@ -420,7 +422,7 @@ type ReelProps = {
 };
 
 const Reel = memo(function Reel({ item, index, saved, onSave, onShare, onNext, onSlide, registerReel, registerTrack }: ReelProps) {
-  const p = coverPalette(item.slug);
+  const p = coverPalette(item.slug, item.cover);
   const parts = useMemo(() => splitStory(item.story), [item.story]);
   const count = parts.length + 3; // cover + story part(s) + takeaway + go deeper
   const [slide, setSlide] = useState(0);
@@ -496,7 +498,7 @@ const Reel = memo(function Reel({ item, index, saved, onSave, onShare, onNext, o
           <div className="mx-auto flex h-full max-w-[520px] flex-col pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[calc(4.75rem+env(safe-area-inset-top))]">
             <div className="relative min-h-0 flex-1" aria-hidden>
               <div className="absolute inset-0">
-                <LectureCover slug={item.slug} fit="contain" className="h-full w-full" />
+                <LectureCover slug={item.slug} cover={item.cover} fit="contain" className="h-full w-full" />
               </div>
             </div>
             <div className="shrink-0 px-6 pt-4">

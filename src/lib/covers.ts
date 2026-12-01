@@ -1,8 +1,8 @@
 /**
  * Cover art is described by a small spec, not an image: which motif, which palette, and a variant.
- * Today the specs below are assigned by hand; later the content pipeline will produce the same shape
- * (motif and palette are closed lists, so a generated spec can never be off-brand or unsafe).
- * Lectures without a spec get one derived from their slug.
+ * The content pipeline picks a spec for every new lecture (lecture.cover); the lists here are closed and
+ * mirrored in content-gen/src/omlgen/schema.py, so a generated spec can never be off-brand or unsafe.
+ * COVERS below overrides a lecture's own spec; lectures with neither get one derived from their slug.
  */
 
 export type Palette = { bg: string; fg: string; accent: string };
@@ -54,7 +54,7 @@ export interface CoverSpec {
   variant?: number;
 }
 
-/** Hand-assigned covers for the current lectures. */
+/** Hand-assigned covers. These win over the spec stored on a lecture, so an editor can always override it. */
 export const COVERS: Record<string, CoverSpec> = {
   "nvidia-cuda-switching-costs": { motif: "grid", palette: "forest" },
   "southwest-airlines-one-aircraft-type": { motif: "repeat", palette: "sky" },
@@ -97,9 +97,19 @@ const MOTIF_NAMES = Object.keys(MOTIFS) as MotifName[];
 export const isMotif = (v: unknown): v is MotifName => typeof v === "string" && v in MOTIFS;
 export const isPalette = (v: unknown): v is PaletteName => typeof v === "string" && v in PALETTES;
 
-/** The spec for a slug: hand-assigned, else a stable one derived from the slug so new lectures still vary. */
-export function coverSpec(slug: string): CoverSpec {
+/** A lecture's stored spec, if it names a known motif and palette. Anything else is ignored, never an error. */
+function storedSpec(cover: unknown): CoverSpec | undefined {
+  if (typeof cover !== "object" || cover === null) return undefined;
+  const { motif, palette, variant } = cover as Record<string, unknown>;
+  if (!isMotif(motif) || !isPalette(palette)) return undefined;
+  return { motif, palette, variant: typeof variant === "number" ? Math.abs(Math.trunc(variant)) % 4 : 0 };
+}
+
+/** The spec for a lecture: hand-assigned, else the one the pipeline stored, else a stable one derived from the slug. */
+export function coverSpec(slug: string, cover?: unknown): CoverSpec {
   if (COVERS[slug]) return COVERS[slug];
+  const stored = storedSpec(cover);
+  if (stored) return stored;
   const h = hashString(slug);
   return {
     motif: MOTIF_NAMES[h % MOTIF_NAMES.length],
@@ -108,6 +118,6 @@ export function coverSpec(slug: string): CoverSpec {
   };
 }
 
-export function coverPalette(slug: string): Palette {
-  return HAND_DRAWN[slug] ?? PALETTES[coverSpec(slug).palette];
+export function coverPalette(slug: string, cover?: unknown): Palette {
+  return HAND_DRAWN[slug] ?? PALETTES[coverSpec(slug, cover).palette];
 }

@@ -17,3 +17,6 @@ You are given the finished draft. Package it.
 - `key_takeaways`: 3-4 sentences, each a transferable principle grounded in this case, not a summary
   of events. At least one states a limit or caveat of the lesson.
 - `related_concepts`: all the tags plus at most two more closely related kebab-case concepts.
+- `cover`: the cover art. Pick the `motif` whose description best matches the lecture's central idea,
+  not its industry (a bank run is `topple`, a bargain between two firms is `balance`). Pick a `palette`
+  that suits the mood; prefer dark palettes for stories about failure or risk. `variant` is 0-3.

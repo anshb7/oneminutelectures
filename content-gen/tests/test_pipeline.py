@@ -7,7 +7,7 @@ from openai.lib._pydantic import to_strict_json_schema
 from omlgen.db import DB
 from omlgen.exporter import export_json, import_json
 from omlgen.pipeline import generate
-from omlgen.schema import Framing, OneMinute, Research, Review, Section, Sections, Source, Fact
+from omlgen.schema import Cover, MOTIFS, PaletteName, Framing, OneMinute, Research, Review, Section, Sections, Source, Fact
 from omlgen.skills import instructions_for
 
 VISITED = "https://example.com/report"
@@ -39,7 +39,8 @@ class FakeLLM:
             "deep-dive": Sections(sections=[Section(heading="Mechanism", body="More text.", source_ids=["s1"])]),
             "framing": Framing(company="Example", slug="example-pricing", title="Why Example holds a price", subtitle="A promise.",
                                hook="Would you raise it?", tags=["pricing-strategy"], key_takeaways=["A", "B", "C"],
-                               related_concepts=["pricing-strategy"]),
+                               related_concepts=["pricing-strategy"],
+                               cover=Cover(motif="steady", palette="sky", variant=6)),
             "editorial-review": Review(notes=["Confirm the 1985 date."]),
         }
         return outputs[skill], {"https://example.com/report?a=1&b=2"} if web_search else set()
@@ -56,6 +57,23 @@ def test_generate_builds_a_grounded_draft():
     assert lecture.one_minute.estimated_word_count == 8
     assert lecture.editorial_notes == ["Confirm the 1985 date."]
     assert lecture.unresolved_citations() == []
+    assert lecture.cover == Cover(motif="steady", palette="sky", variant=2), "variant is kept in 0-3"
+
+
+def test_cover_lists_match_the_site():
+    """The site draws covers from src/lib/covers.ts; the pipeline must only pick names it knows."""
+    import re
+    from pathlib import Path
+    from typing import get_args
+
+    ts = (Path(__file__).parents[2] / "src/lib/covers.ts").read_text()
+
+    def keys(const: str) -> list[str]:
+        body = ts.split(f"export const {const} = {{", 1)[1].split("\n}", 1)[0]
+        return re.findall(r"^  (\w+):", body, re.M)
+
+    assert keys("MOTIFS") == list(MOTIFS)
+    assert keys("PALETTES") == list(get_args(PaletteName))
 
 
 def test_citing_an_unvisited_source_fails():

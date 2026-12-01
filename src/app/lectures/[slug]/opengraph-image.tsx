@@ -10,7 +10,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const lecture = await getLecture(slug);
   if (!lecture) return ogCard({ eyebrow: "OffSyllabus", title: "Story not found" });
-  const p = coverPalette(lecture.slug);
+  const p = coverPalette(lecture.slug, lecture.cover);
   return ogCard({
     eyebrow: `${lecture.category} · ${lecture.company}`,
     title: lecture.title,

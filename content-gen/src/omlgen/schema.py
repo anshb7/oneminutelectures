@@ -7,7 +7,7 @@ need models of their own.
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional, get_args
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -55,6 +55,47 @@ class ReadingTimes(Model):
     deep_dive: int = 10
 
 
+# Cover art is drawn by the site from a small spec. These lists mirror src/lib/covers.ts (a test keeps them in
+# sync); they are closed, so a generated cover can never be off-brand.
+MOTIFS = {
+    "grid": "Many parallel units with one lit path - parallelism, platforms built on hardware.",
+    "field": "A field of possibilities with only a few lit - scarcity, selectivity.",
+    "stack": "Layers stacked into a platform - infrastructure, building blocks, abstraction.",
+    "hub": "A hub with spokes and outer nodes - ecosystems, network effects, shared bases.",
+    "funnel": "Many inputs narrowing to one output - curation, limited assortment.",
+    "flow": "A line of stations with a pull signal looping back - lean operations, process.",
+    "lanes": "Parallel lanes, one moving fast - speed, responsiveness, supply chains.",
+    "loop": "A flywheel of three arcs - subscriptions, habits, reinforcing cycles.",
+    "repeat": "Identical units in rows - standardization, one type of everything.",
+    "bricks": "Studded bricks with gaps - modular systems, disciplined focus.",
+    "steady": "A flat line through a volatile one - stable pricing, consistency.",
+    "overlap": "Three overlapping circles, one highlighted - places, roles, positioning.",
+    "sidestep": "A rising race with one shape stepping aside - refusing to compete head-on.",
+    "few": "A few large tiles over many faint small ones - focus, a short product line.",
+    "threshold": "Bars against a cut-off line, one growing below it - filters, hurdle rates, missed shifts.",
+    "fork": "A path splitting, the promising branch left dashed - invention vs. profit, roads not taken.",
+    "topple": "A tall stack starting to tip - leaders falling, transitions, collapses.",
+    "balance": "A beam on a fulcrum with weight on each side - bargains, negotiation, risk sharing.",
+    "blueprint": "One dashed design copied out to many chips - licensing, neutral platforms.",
+    "rings": "Concentric rings around a point - the neutral default.",
+}
+MotifName = Literal[
+    "grid", "field", "stack", "hub", "funnel", "flow", "lanes", "loop", "repeat", "bricks",
+    "steady", "overlap", "sidestep", "few", "threshold", "fork", "topple", "balance", "blueprint", "rings",
+]
+PaletteName = Literal["paper", "sand", "ochre", "sky", "navy", "forest", "teal", "oxblood", "plum"]
+assert set(get_args(MotifName)) == set(MOTIFS)
+
+
+class Cover(Model):
+    motif: MotifName = Field(
+        description="The motif whose idea best matches the lecture's central idea. "
+        + " ".join(f"{k}: {v}" for k, v in MOTIFS.items())
+    )
+    palette: PaletteName = Field(description="Background palette: light (paper, sand, ochre, sky) or dark (navy, forest, teal, oxblood, plum).")
+    variant: int = Field(description="0-3; changes the arrangement within the motif.")
+
+
 class Lecture(Model):
     id: str = Field(default="", description='Permanent id such as "OML-0007", assigned by the database on first save.')
     slug: str
@@ -75,6 +116,7 @@ class Lecture(Model):
     related_concepts: list[str]
     sources: list[Source]
     editorial_notes: list[str]
+    cover: Optional[Cover] = None
     published_at: Optional[str] = None
     research_verified_on: Optional[str] = None
 
@@ -125,6 +167,7 @@ class Framing(Model):
     tags: list[str]
     key_takeaways: list[str]
     related_concepts: list[str]
+    cover: Cover
 
 
 class Review(Model):

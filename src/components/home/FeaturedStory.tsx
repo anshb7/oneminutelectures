@@ -9,7 +9,7 @@ export function FeaturedStory({ lecture }: { lecture: Lecture }) {
   return (
     <section aria-labelledby="featured-heading" className="mx-auto max-w-6xl px-5 sm:px-8">
       <div className="grid overflow-hidden rounded-[8px] border border-rule bg-paper-2/50 lg:grid-cols-[1.05fr_1fr]">
-        <LectureCover slug={lecture.slug} className="min-h-[280px] lg:min-h-[520px]" />
+        <LectureCover slug={lecture.slug} cover={lecture.cover} className="min-h-[280px] lg:min-h-[520px]" />
         <div className="flex flex-col p-7 sm:p-10 lg:p-12">
           <div className="flex items-center justify-between gap-4">
             <p className="eyebrow text-accent">Featured story · {lecture.category}</p>

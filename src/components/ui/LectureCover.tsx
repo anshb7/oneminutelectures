@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-import { HAND_DRAWN, coverPalette, coverSpec, hashString, type Palette } from "@/lib/covers";
+import { HAND_DRAWN, coverPalette, coverSpec, hashString, type CoverSpec, type Palette } from "@/lib/covers";
 import { MotifArt } from "./CoverMotifs";
 
 export { coverPalette };
@@ -119,17 +119,20 @@ function HandDrawn({ slug, p }: { slug: string; p: Palette }) {
 
 export function LectureCover({
   slug,
+  cover,
   className,
   label,
   fit = "cover",
 }: {
   slug: string;
+  /** The lecture's stored cover spec (lecture.cover). */
+  cover?: CoverSpec | null;
   className?: string;
   label?: string;
   /** "contain" shows the whole motif (for tall, narrow frames like the swipe feed); "cover" fills and crops. */
   fit?: "cover" | "contain";
 }) {
-  const p = coverPalette(slug);
+  const p = coverPalette(slug, cover);
   return (
     <div className={cn("relative overflow-hidden", className)} style={{ background: p.bg }}>
       <svg
@@ -139,7 +142,7 @@ export function LectureCover({
         aria-hidden
         focusable="false"
       >
-        {slug in HAND_DRAWN ? <HandDrawn slug={slug} p={p} /> : <MotifArt spec={coverSpec(slug)} p={p} seed={hashString(slug)} />}
+        {slug in HAND_DRAWN ? <HandDrawn slug={slug} p={p} /> : <MotifArt spec={coverSpec(slug, cover)} p={p} seed={hashString(slug)} />}
       </svg>
       {label && (
         <span

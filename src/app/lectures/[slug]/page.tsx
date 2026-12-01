@@ -101,7 +101,7 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
         </header>
 
         <div className="mx-auto mt-12 max-w-5xl px-5 sm:px-8">
-          <LectureCover slug={lecture.slug} className="aspect-[16/9] rounded-[8px] sm:aspect-[21/9]" />
+          <LectureCover slug={lecture.slug} cover={lecture.cover} className="aspect-[16/9] rounded-[8px] sm:aspect-[21/9]" />
         </div>
 
         {/* The question that frames the story */}
@@ -150,7 +150,7 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
           href={`/lectures/${next.slug}`}
           className="group grid overflow-hidden rounded-[8px] border border-rule bg-paper-2/60 transition-colors hover:border-ink-3 md:grid-cols-[1fr_1.4fr]"
         >
-          <LectureCover slug={next.slug} className="min-h-[200px]" />
+          <LectureCover slug={next.slug} cover={next.cover} className="min-h-[200px]" />
           <div className="p-7 sm:p-10">
             <p id="next-heading" className="eyebrow text-ink-3">Next story</p>
             <p className="display mt-3 text-3xl sm:text-4xl">{next.title}</p>

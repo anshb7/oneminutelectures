@@ -12,6 +12,7 @@ export function LectureCard({ lecture, className, headingLevel = 3 }: { lecture:
       <div className="relative">
         <LectureCover
           slug={lecture.slug}
+          cover={lecture.cover}
           className="aspect-[4/3] rounded-[6px] ring-1 ring-ink/5 transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:-translate-y-0.5 group-active:scale-[0.985]"
         />
         <BookmarkButton slug={lecture.slug} title={lecture.title} className="absolute right-3 top-3 z-10" />

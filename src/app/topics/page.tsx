@@ -40,7 +40,7 @@ export default async function TopicsPage() {
               </div>
               <div className="flex gap-2" aria-hidden>
                 {t.lectures.map((l) => (
-                  <LectureCover key={l.slug} slug={l.slug} className="h-24 w-16 rounded-[4px] sm:h-28 sm:w-20" />
+                  <LectureCover key={l.slug} slug={l.slug} cover={l.cover} className="h-24 w-16 rounded-[4px] sm:h-28 sm:w-20" />
                 ))}
               </div>
             </Link>

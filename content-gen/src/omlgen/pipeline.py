@@ -70,6 +70,7 @@ def generate(llm, *, topic: str, category: str, log=print) -> Lecture:
         deep_dive=depth(deep),
         key_takeaways=framing.key_takeaways,
         related_concepts=framing.related_concepts,
+        cover=framing.cover.model_copy(update={"variant": framing.cover.variant % 4}),
         sources=[s for s in sources if s.id in cited],
         editorial_notes=[],
     )

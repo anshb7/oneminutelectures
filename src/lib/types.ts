@@ -3,6 +3,8 @@
  * Do not add fields here that the content file does not contain.
  */
 
+import type { CoverSpec } from "./covers";
+
 export type SourceId = string;
 
 export interface Source {
@@ -61,6 +63,8 @@ export interface Lecture {
   related_concepts: string[];
   sources: Source[];
   editorial_notes: string[];
+  /** Cover art picked by the pipeline. Missing on older lectures; see coverSpec in covers.ts. */
+  cover?: CoverSpec | null;
   published_at: string | null;
   research_verified_on: string | null;
 }
@@ -100,4 +104,5 @@ export interface LectureSummary {
   related_concepts: string[];
   reading_time_minutes: ReadingTimes;
   status: LectureStatus;
+  cover: CoverSpec | null;
 }

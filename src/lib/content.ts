@@ -59,6 +59,7 @@ export function toSummary(l: Lecture): LectureSummary {
     related_concepts: l.related_concepts,
     reading_time_minutes: l.reading_time_minutes,
     status: l.status,
+    cover: l.cover ?? null,
   };
 }
 
