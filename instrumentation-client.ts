@@ -15,7 +15,9 @@ if (posthogKey && posthogHost) {
     ? "NEXT_PUBLIC_POSTHOG_HOST"
     : "NEXT_PUBLIC_POSTHOG_KEY";
 
-  throw new Error(
-    `${missingVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingVariable} is configured`,
+  // Warn, never throw: this file runs before the app starts, so an error here would leave every page
+  // without JavaScript (tabs, buttons, bookmarks) in local development.
+  console.warn(
+    `${missingVariable} is not set, so PostHog is off in this environment. Set it in .env.local to send events.`,
   );
 }

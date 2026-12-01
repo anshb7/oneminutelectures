@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/topics" },
 };
 
+/** Covers shown on each topic card; the story count says how many there are in total. */
+const COVERS_SHOWN = 4;
+
 export default async function TopicsPage() {
   const topics = await getTopics();
   return (
@@ -28,7 +31,7 @@ export default async function TopicsPage() {
           <li key={t.slug}>
             <Link
               href={`/topics/${t.slug}`}
-              className="group grid gap-6 rounded-[8px] border border-rule p-6 transition-colors hover:border-ink-3 sm:p-8 md:grid-cols-[1fr_auto] md:items-center"
+              className="group grid gap-6 rounded-[8px] border border-rule p-6 transition-colors hover:border-ink-3 sm:p-8 md:grid-cols-[1fr_auto] md:items-center md:gap-10"
             >
               <div>
                 <h2 className="display text-4xl">{t.name}</h2>
@@ -38,10 +41,16 @@ export default async function TopicsPage() {
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
                 </p>
               </div>
-              <div className="flex gap-2" aria-hidden>
-                {t.lectures.map((l) => (
-                  <LectureCover key={l.slug} slug={l.slug} cover={l.cover} className="h-24 w-16 rounded-[4px] sm:h-28 sm:w-20" />
-                ))}
+              {/* Always four slots, so every card has the same cover strip whatever the number of stories. */}
+              <div className="grid grid-cols-4 gap-2 md:w-[21.5rem]" aria-hidden>
+                {Array.from({ length: COVERS_SHOWN }, (_, i) => {
+                  const l = t.lectures[i];
+                  return l ? (
+                    <LectureCover key={l.slug} slug={l.slug} cover={l.cover} className="aspect-[5/7] w-full rounded-[4px]" />
+                  ) : (
+                    <div key={i} className="aspect-[5/7] w-full rounded-[4px] border border-dashed border-rule" />
+                  );
+                })}
               </div>
             </Link>
           </li>
