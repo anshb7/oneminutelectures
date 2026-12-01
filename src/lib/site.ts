@@ -36,8 +36,6 @@ export const SITE_MODE: "preview" | "production" =
 
 export const IS_PREVIEW = SITE_MODE === "preview";
 
-/** Editorial choice for the homepage feature slot. Falls back to the first lecture if missing. */
-export const FEATURED_SLUG = "costco-hot-dog-pricing";
 
 /** Short, non-factual introductions for topic pages, keyed by the category string used in content. */
 export const TOPIC_INTROS: Record<string, string> = {

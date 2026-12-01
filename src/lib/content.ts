@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import { validateLectures } from "./validate";
-import { FEATURED_SLUG, IS_PREVIEW, TOPIC_INTROS } from "./site";
+import { IS_PREVIEW, TOPIC_INTROS } from "./site";
 import type { Lecture, LectureSummary, Source, Topic } from "./types";
 import { slugify } from "./utils";
 
@@ -36,9 +36,17 @@ export async function getLecture(slug: string): Promise<Lecture | undefined> {
   return (await getLectures()).find((l) => l.slug === slug);
 }
 
+/**
+ * The homepage feature is the newest lecture: latest published_at, then the highest id (OML-0019 after OML-0018).
+ * A draft (only ever served by the local dev API) counts as newest, so locally you see how it will look once published.
+ */
 export async function getFeaturedLecture(): Promise<Lecture | undefined> {
-  const lectures = await getLectures();
-  return lectures.find((l) => l.slug === FEATURED_SLUG) ?? lectures[0];
+  const newness = (l: Lecture) => [l.published_at ?? "9999-12-31", l.id] as const;
+  return [...(await getLectures())].sort((a, b) => {
+    const [da, ia] = newness(a);
+    const [db, ib] = newness(b);
+    return db.localeCompare(da) || ib.localeCompare(ia, undefined, { numeric: true });
+  })[0];
 }
 
 /** A lecture may be indexed only when the site is in production mode AND the lecture is published. */
