@@ -105,7 +105,7 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
             </span>
           </div>
           <div className="mt-6 flex items-center justify-center gap-2">
-            <ShareButton title={lecture.title} text={lecture.hook} />
+            <ShareButton title={lecture.title} text={lecture.hook} slug={lecture.slug} />
             <BookmarkButton slug={lecture.slug} title={lecture.title} variant="pill" />
           </div>
         </header>
