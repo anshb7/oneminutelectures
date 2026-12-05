@@ -55,7 +55,8 @@ export default async function HomePage() {
           action={{ href: "/explore", label: "Search and filter" }}
         />
         <div className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {summaries.map((s) => (
+          {/* Newest first, minus the featured story, which is already shown above. */}
+          {summaries.filter((s) => s.slug !== featured.slug).map((s) => (
             <LectureCard key={s.slug} lecture={s} />
           ))}
         </div>

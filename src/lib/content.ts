@@ -28,8 +28,9 @@ const getLectures = cache(async (): Promise<Lecture[]> => {
   return validateLectures(await res.json()).map((l) => ({ ...l, category: categoryName(l.category) }));
 });
 
+/** Every lecture, newest first (the swipe feed starts from the latest story). */
 export async function getAllLectures(): Promise<Lecture[]> {
-  return getLectures();
+  return [...(await getLectures())].sort(newestFirst);
 }
 
 export async function getLecture(slug: string): Promise<Lecture | undefined> {
@@ -37,16 +38,18 @@ export async function getLecture(slug: string): Promise<Lecture | undefined> {
 }
 
 /**
- * The homepage feature is the newest lecture: latest published_at, then the highest id (OML-0019 after OML-0018).
- * A draft (only ever served by the local dev API) counts as newest, so locally you see how it will look once published.
+ * Newest first: latest published_at, then the highest id (OML-0019 after OML-0018). A draft (only ever served
+ * by the local dev API) counts as newest, so locally you see how it will look once published.
  */
+function newestFirst(a: Pick<Lecture, "published_at" | "id">, b: Pick<Lecture, "published_at" | "id">): number {
+  const da = a.published_at ?? "9999-12-31";
+  const db = b.published_at ?? "9999-12-31";
+  return db.localeCompare(da) || b.id.localeCompare(a.id, undefined, { numeric: true });
+}
+
+/** The homepage feature is the newest lecture. */
 export async function getFeaturedLecture(): Promise<Lecture | undefined> {
-  const newness = (l: Lecture) => [l.published_at ?? "9999-12-31", l.id] as const;
-  return [...(await getLectures())].sort((a, b) => {
-    const [da, ia] = newness(a);
-    const [db, ib] = newness(b);
-    return db.localeCompare(da) || ib.localeCompare(ia, undefined, { numeric: true });
-  })[0];
+  return [...(await getLectures())].sort(newestFirst)[0];
 }
 
 /** A lecture may be indexed only when the site is in production mode AND the lecture is published. */
@@ -82,8 +85,9 @@ export function toSummary(l: Lecture): LectureSummary {
   };
 }
 
+/** Every lecture as a card summary, newest first. */
 export async function getAllSummaries(): Promise<LectureSummary[]> {
-  return (await getLectures()).map(toSummary);
+  return [...(await getLectures())].sort(newestFirst).map(toSummary);
 }
 
 /* ---------- Topics (derived from categories that actually have content) ---------- */
