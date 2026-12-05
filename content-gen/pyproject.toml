@@ -14,9 +14,9 @@ dependencies = [
   "fastapi>=0.115",
   "uvicorn[standard]>=0.30",
   "posthog<8",
-  "opentelemetry-api",
-  "opentelemetry-sdk",
-  "opentelemetry-exporter-otlp",
+  "opentelemetry-api<1.46",
+  "opentelemetry-sdk<1.46",
+  "opentelemetry-exporter-otlp<1.46",
 ]
 
 [project.optional-dependencies]
