@@ -9,7 +9,7 @@ from .schema import SCHEMA_VERSION, ContentFile, EditorialPolicy, Lecture
 EDITORIAL_POLICY = EditorialPolicy(
     status="draft_pending_human_review",
     citations="source_ids refer to sources within each lecture; inline evidence mapping is not independent factual verification",
-    depth_notes="Five-minute and deep-dive word counts are currently shorter than their target durations; use as structured first drafts, expand during editorial pass",
+    depth_notes="Each lecture has a one-minute and a five-minute version; deep_dive is retired and only present on older lectures",
     publication="Do not publish before checking supporting passages, image rights and case-study nuance",
 )
 

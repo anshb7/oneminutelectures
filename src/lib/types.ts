@@ -38,7 +38,8 @@ export interface SectionedDepth {
 export interface ReadingTimes {
   one_minute: number;
   five_minute: number;
-  deep_dive: number;
+  /** Retired: only older lectures carry it. */
+  deep_dive?: number | null;
 }
 
 export type LectureStatus = "draft" | "published" | (string & {});
@@ -58,7 +59,8 @@ export interface Lecture {
   reading_time_minutes: ReadingTimes;
   one_minute: OneMinute;
   five_minute: SectionedDepth;
-  deep_dive: SectionedDepth;
+  /** Retired: older lectures still carry one, but the site no longer shows it. */
+  deep_dive?: SectionedDepth | null;
   key_takeaways: string[];
   related_concepts: string[];
   sources: Source[];
@@ -83,7 +85,7 @@ export interface ContentFile {
   lectures: Lecture[];
 }
 
-export type Depth = "one" | "five" | "deep";
+export type Depth = "one" | "five";
 
 export interface Topic {
   slug: string;

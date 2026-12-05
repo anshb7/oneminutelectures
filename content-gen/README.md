@@ -118,7 +118,7 @@ record what they spent too. Update `pricing.py` when prices change or you switch
 ## How it works
 
 ```
-research -> one-minute -> five-minute -> deep-dive -> framing -> editorial-review
+research -> one-minute -> five-minute -> framing -> editorial-review
 ```
 
 - Each step is a skill in `skills/<name>/SKILL.md`. A call sends `house-style` plus that step's

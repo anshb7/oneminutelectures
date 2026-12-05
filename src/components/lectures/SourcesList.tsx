@@ -8,7 +8,6 @@ function citedIn(lecture: Lecture, id: string): string[] {
   const where: string[] = [];
   if (lecture.one_minute.source_ids.includes(id)) where.push("1 Minute");
   for (const s of lecture.five_minute.sections) if (s.source_ids.includes(id)) where.push(s.heading);
-  for (const s of lecture.deep_dive.sections) if (s.source_ids.includes(id)) where.push(s.heading);
   return where;
 }
 

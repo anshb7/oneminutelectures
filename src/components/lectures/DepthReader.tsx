@@ -7,26 +7,27 @@ import type { Depth } from "@/lib/types";
 import { DEPTH_LABELS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const ORDER: Depth[] = ["one", "five", "deep"];
-const isDepth = (v: string | null): v is Depth => v === "one" || v === "five" || v === "deep";
+const ORDER: Depth[] = ["one", "five"];
+/** Old links may still say ?depth=deep (the retired third depth); the five-minute version now covers it. */
+const parseDepth = (v: string | null): Depth => (v === "five" || v === "deep" ? "five" : "one");
 
 const DepthContext = createContext<(d: Depth) => void>(() => {});
 
 /**
- * Renders all three depths in the server HTML (good for no-JS readers and crawlers) and shows one at a time.
+ * Renders both depths in the server HTML (good for no-JS readers and crawlers) and shows one at a time.
  * The active depth is mirrored to `?depth=` with history.replaceState — no navigation, no reload.
  */
 export function DepthReader({ panels, minutes }: { panels: Record<Depth, ReactNode>; minutes: Record<Depth, number> }) {
   const [depth, setDepthState] = useState<Depth>("one");
   const [animate, setAnimate] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<Record<Depth, HTMLButtonElement | null>>({ one: null, five: null, deep: null });
+  const tabRefs = useRef<Record<Depth, HTMLButtonElement | null>>({ one: null, five: null });
 
   // Initial depth from the URL (static pages can't read searchParams on the server).
   useEffect(() => {
     const read = () => {
       const d = new URLSearchParams(window.location.search).get("depth");
-      setDepthState(isDepth(d) ? d : "one");
+      setDepthState(parseDepth(d));
     };
     read();
     window.addEventListener("popstate", read);
@@ -76,11 +77,11 @@ export function DepthReader({ panels, minutes }: { panels: Record<Depth, ReactNo
             role="tablist"
             aria-label="Reading depth"
             onKeyDown={onKeyDown}
-            className="relative grid flex-1 grid-cols-3 rounded-full border border-rule bg-paper-2 p-1 sm:max-w-md"
+            className="relative grid flex-1 grid-cols-2 rounded-full border border-rule bg-paper-2 p-1 sm:max-w-xs"
           >
             <span
               aria-hidden
-              className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-ink shadow-sm transition-transform duration-300 ease-[var(--ease-out-soft)]"
+              className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/2)] rounded-full bg-ink shadow-sm transition-transform duration-300 ease-[var(--ease-out-soft)]"
               style={{ transform: `translateX(${ORDER.indexOf(depth) * 100}%)` }}
             />
             {ORDER.map((d) => (

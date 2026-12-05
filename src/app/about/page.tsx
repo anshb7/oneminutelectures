@@ -36,8 +36,7 @@ export default function AboutPage() {
         <dl className="mt-8 divide-y divide-rule border-y border-rule">
           {[
             ["1 Minute", "The story, the idea underneath it, and one takeaway."],
-            ["5 Minutes", "The context, decisions, mechanisms and outcome, section by section."],
-            ["Deep Dive", "Economics, trade-offs, competing explanations and limits of the lesson."],
+            ["5 Minutes", "The full story: the puzzle, how it actually works, what happened, and where else you'll see the same idea."],
           ].map(([term, desc]) => (
             <div key={term} className="grid gap-1 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6">
               <dt className="eyebrow pt-1 text-accent">{term}</dt>

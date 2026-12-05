@@ -52,7 +52,7 @@ class SectionedDepth(Model):
 class ReadingTimes(Model):
     one_minute: int = 1
     five_minute: int = 5
-    deep_dive: int = 10
+    deep_dive: Optional[int] = None  # retired; kept so older lectures still load
 
 
 # Cover art is drawn by the site from a small spec. These lists mirror src/lib/covers.ts (a test keeps them in
@@ -104,14 +104,14 @@ class Lecture(Model):
     editorial_review: str = "required"
     title: str
     subtitle: str
-    company: str
+    company: str  # the label above the title; for idea stories it names the idea or place, not a company
     category: str
     tags: list[str]
     hook: str
     reading_time_minutes: ReadingTimes = Field(default_factory=ReadingTimes)
     one_minute: OneMinute
     five_minute: SectionedDepth
-    deep_dive: SectionedDepth
+    deep_dive: Optional[SectionedDepth] = None  # retired: older lectures keep theirs, the site no longer shows it
     key_takeaways: list[str]
     related_concepts: list[str]
     sources: list[Source]
@@ -122,7 +122,7 @@ class Lecture(Model):
 
     def unresolved_citations(self) -> list[str]:
         known = {s.id for s in self.sources}
-        cited = self.one_minute.source_ids + [i for s in self.five_minute.sections + self.deep_dive.sections for i in s.source_ids]
+        cited = self.one_minute.source_ids + [i for s in self.five_minute.sections + (self.deep_dive.sections if self.deep_dive else []) for i in s.source_ids]
         return sorted(set(cited) - known)
 
 
@@ -159,8 +159,10 @@ class Sections(Model):
 
 
 class Framing(Model):
-    company: str = Field(description="The main company the story is about, spelled as the company spells it.")
-    slug: str = Field(description="2-5 word kebab-case id starting with the company, e.g. costco-hot-dog-pricing.")
+    subject: str = Field(description="Short label shown above the title: the company, place, organisation or idea at "
+                         "the centre of the story, e.g. Costco, Singapore, Survivorship bias.")
+    slug: str = Field(description="2-5 word kebab-case id starting with the subject, e.g. costco-hot-dog-pricing, "
+                      "survivorship-bias-bombers.")
     title: str
     subtitle: str
     hook: str

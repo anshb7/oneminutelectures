@@ -37,11 +37,22 @@ export const SITE_MODE: "preview" | "production" =
 export const IS_PREVIEW = SITE_MODE === "preview";
 
 
+/**
+ * Categories that were renamed. Older lectures still store the old name (in both databases), so the site
+ * shows them under the new one; next.config.ts redirects the old topic URLs.
+ */
+export const CATEGORY_RENAMES: Record<string, string> = {
+  "Business & Strategy": "Business",
+  "Technology & Strategy": "Technology",
+};
+
+export const categoryName = (category: string): string => CATEGORY_RENAMES[category] ?? category;
+
 /** Short, non-factual introductions for topic pages, keyed by the category string used in content. */
 export const TOPIC_INTROS: Record<string, string> = {
-  "Business & Strategy":
+  Business:
     "How companies decide what to sell, how to price it and where to compete—told through the moments when those choices mattered.",
-  "Technology & Strategy":
+  Technology:
     "Where engineering and competition meet: why platforms, tools and ecosystems can matter as much as the technology itself.",
   "Economics & Markets":
     "How prices, incentives and markets behave in practice—seen through the cases where the textbook met the real world.",
@@ -50,5 +61,4 @@ export const TOPIC_INTROS: Record<string, string> = {
 export const DEPTH_LABELS = {
   one: "1 Minute",
   five: "5 Minutes",
-  deep: "Deep Dive",
 } as const;

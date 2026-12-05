@@ -78,26 +78,6 @@ export function FiveMinutePanel({ lecture, sources }: { lecture: Lecture; source
   return (
     <div>
       <Sections sections={lecture.five_minute.sections} sources={sources} idPrefix="five" />
-      <div className="mt-14 flex flex-wrap items-center gap-4 rounded-[6px] bg-paper-2 px-6 py-5">
-        <p className="mr-auto font-serif text-lg text-ink-2">Mechanisms, trade-offs and limits.</p>
-        <DepthSwitch to="deep">Take the deep dive</DepthSwitch>
-      </div>
-    </div>
-  );
-}
-
-export function DeepDivePanel({ lecture, sources }: { lecture: Lecture; sources: NumberedSource[] }) {
-  return (
-    <div>
-      <div className="mb-12 flex flex-wrap items-center gap-x-4 gap-y-3 border-l-2 border-accent pl-5">
-        <p className="mr-auto text-[0.9375rem] leading-relaxed text-ink-2">
-          The deep dive builds on the five-minute version and goes further into mechanisms and limitations.
-        </p>
-        <DepthSwitch to="five" className="border-rule px-4 py-2 text-sm">
-          Read the 5-minute version first
-        </DepthSwitch>
-      </div>
-      <Sections sections={lecture.deep_dive.sections} sources={sources} idPrefix="deep" />
     </div>
   );
 }

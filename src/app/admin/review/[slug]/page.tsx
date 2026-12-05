@@ -6,7 +6,7 @@ import { numberSources } from "@/lib/content";
 import { readingMinutes } from "@/lib/utils";
 import { LectureCover } from "@/components/ui/LectureCover";
 import { DepthReader } from "@/components/lectures/DepthReader";
-import { DeepDivePanel, FiveMinutePanel, OneMinutePanel } from "@/components/lectures/DepthPanels";
+import { FiveMinutePanel, OneMinutePanel } from "@/components/lectures/DepthPanels";
 import { SourcesList } from "@/components/lectures/SourcesList";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
 
@@ -23,7 +23,6 @@ export default async function ReviewPage({ params }: PageProps<"/admin/review/[s
   const minutes = {
     one: readingMinutes(om.hook, om.story, om.case_study, om.takeaway),
     five: readingMinutes(...lecture.five_minute.sections.map((s) => `${s.heading} ${s.body}`)),
-    deep: readingMinutes(...lecture.deep_dive.sections.map((s) => `${s.heading} ${s.body}`)),
   };
   const isDraft = lecture.status === "draft";
 
@@ -92,7 +91,6 @@ export default async function ReviewPage({ params }: PageProps<"/admin/review/[s
             panels={{
               one: <OneMinutePanel lecture={lecture} sources={sources} />,
               five: <FiveMinutePanel lecture={lecture} sources={sources} />,
-              deep: <DeepDivePanel lecture={lecture} sources={sources} />,
             }}
           />
         </div>

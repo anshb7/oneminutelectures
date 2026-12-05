@@ -1,6 +1,6 @@
 """Generate one lecture draft.
 
-    research -> one-minute -> five-minute -> deep-dive -> framing -> editorial-review
+    research -> one-minute -> five-minute -> framing -> editorial-review
 
 Research uses web search; any source whose URL the search never visited is dropped. Writers cite
 source ids, and the finished lecture must have no unresolved citations.
@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from w3lib.url import canonicalize_url
 
 from .schema import Framing, Lecture, OneMinute, Research, Review, Sections, SectionedDepth
+from .typography import smarten_lecture
 
 
 def block(title: str, data: BaseModel | dict) -> str:
@@ -52,25 +53,21 @@ def generate(llm, *, topic: str, category: str, log=print, today: date | None = 
     log("· five-minute")
     five, _ = llm.generate("five-minute", f"{context}\n\n{block('One-minute version', one)}", Sections)
 
-    log("· deep-dive")
-    deep, _ = llm.generate("deep-dive", f"{context}\n\n{block('Five-minute version', five)}", Sections)
-
     log("· framing")
-    draft = {"one_minute": one.model_dump(), "five_minute": five.model_dump(), "deep_dive": deep.model_dump()}
+    draft = {"one_minute": one.model_dump(), "five_minute": five.model_dump()}
     framing, _ = llm.generate("framing", f"{context}\n\n{block('Draft', draft)}", Framing)
 
-    cited = set(one.source_ids) | {i for s in five.sections + deep.sections for i in s.source_ids}
+    cited = set(one.source_ids) | {i for s in five.sections for i in s.source_ids}
     lecture = Lecture(
         slug=framing.slug,
         title=framing.title,
         subtitle=framing.subtitle,
-        company=framing.company,
+        company=framing.subject,
         category=category,
         tags=framing.tags,
         hook=framing.hook,
         one_minute=one,
         five_minute=depth(five),
-        deep_dive=depth(deep),
         key_takeaways=framing.key_takeaways,
         related_concepts=framing.related_concepts,
         cover=framing.cover.model_copy(update={"variant": framing.cover.variant % 4}),
@@ -78,6 +75,8 @@ def generate(llm, *, topic: str, category: str, log=print, today: date | None = 
         editorial_notes=[],
         research_verified_on=today.isoformat(),
     )
+
+    lecture = smarten_lecture(lecture)
 
     log("· editorial-review")
     review, _ = llm.generate("editorial-review", f"{context}\n\n{block('Draft lecture', lecture)}", Review)

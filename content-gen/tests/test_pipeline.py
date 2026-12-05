@@ -37,11 +37,10 @@ class FakeLLM:
                 facts=[Fact(claim="It happened.", source_ids=["s1"])],
                 myths_to_avoid=[],
             ),
-            "one-minute": OneMinute(hook="Hook.", story="A short story.", case_study="Since 1985.",
+            "one-minute": OneMinute(hook="Hook.", story="It's a story.", case_study="Since 1985.",
                                     takeaway="Prices signal.", source_ids=[self.cite], estimated_word_count=0),
             "five-minute": Sections(sections=[Section(heading="Before", body="Body text.", source_ids=["s1"])]),
-            "deep-dive": Sections(sections=[Section(heading="Mechanism", body="More text.", source_ids=["s1"])]),
-            "framing": Framing(company="Example", slug="example-pricing", title="Why Example holds a price", subtitle="A promise.",
+            "framing": Framing(subject="Example", slug="example-pricing", title="Why Example holds a price", subtitle="A promise.",
                                hook="Would you raise it?", tags=["pricing-strategy"], key_takeaways=["A", "B", "C"],
                                related_concepts=["pricing-strategy"],
                                cover=Cover(motif="steady", palette="sky", variant=6)),
@@ -55,7 +54,7 @@ def test_generate_builds_a_grounded_draft():
     lecture = generate(llm, topic="Why Example holds a price", category="Business & Strategy", log=lambda _: None,
                        today=date(2026, 12, 2))
 
-    assert llm.skills == ["research", "one-minute", "five-minute", "deep-dive", "framing", "editorial-review"]
+    assert llm.skills == ["research", "one-minute", "five-minute", "framing", "editorial-review"]
     assert lecture.company == "Example"
     assert lecture.slug == "example-pricing" and lecture.status == "draft" and lecture.published_at is None
     assert [s.id for s in lecture.sources] == ["s1"], "source never visited by web search is dropped"
@@ -65,6 +64,17 @@ def test_generate_builds_a_grounded_draft():
     assert lecture.research_verified_on == "2026-12-02"
     assert '"today": "2026-12-02"' in llm.inputs[0], "every step knows today's date"
     assert lecture.cover == Cover(motif="steady", palette="sky", variant=2), "variant is kept in 0-3"
+    assert lecture.deep_dive is None, "the deep dive is retired"
+
+
+def test_older_lectures_with_a_deep_dive_still_load():
+    from omlgen.schema import Lecture
+
+    data = make_lecture().model_dump()
+    data["deep_dive"] = {"sections": [{"heading": "Mechanism", "body": "More.", "source_ids": ["s9"]}], "estimated_word_count": 1}
+    data["reading_time_minutes"]["deep_dive"] = 10
+    lecture = Lecture.model_validate(data)
+    assert lecture.unresolved_citations() == ["s9"], "old deep-dive citations are still checked"
 
 
 def test_cover_lists_match_the_site():
@@ -141,7 +151,7 @@ def test_step_schemas_are_valid_openai_structured_outputs():
 
 
 def test_every_skill_loads_with_house_style():
-    for skill in ("research", "one-minute", "five-minute", "deep-dive", "framing", "editorial-review"):
+    for skill in ("research", "one-minute", "five-minute", "framing", "editorial-review"):
         text = instructions_for(skill)
         assert text.startswith("# House style") and f"# Task: {skill}" in text
 
@@ -169,8 +179,8 @@ def test_run_records_usage_and_cost(tmp_path, monkeypatch):
     assert run.status == "succeeded" and run.slug == "example-pricing"
     lecture = db.get("example-pricing")
     assert lecture.status == "draft" and lecture.published_at is None, "generated lectures wait for review"
-    assert [s["step"] for s in run.steps][0] == "research" and len(run.steps) == 6
-    assert run.cost_usd == pytest.approx(0.06) and run.finished_at
+    assert [s["step"] for s in run.steps][0] == "research" and len(run.steps) == 5
+    assert run.cost_usd == pytest.approx(0.05) and run.finished_at
     assert db.get("example-pricing") is not None
 
 
@@ -242,7 +252,7 @@ def test_failed_run_still_records_what_it_spent(tmp_path, monkeypatch):
         jobs.run(db, run_id, log=lambda _: None)
     run = db.get_run(run_id)
     assert run.status == "failed" and "s2" in run.error
-    assert len(run.steps) == 6 and run.cost_usd == pytest.approx(0.06)
+    assert len(run.steps) == 5 and run.cost_usd == pytest.approx(0.05)
 
 
 # ------------------------------------------------------------------ deployed database
@@ -317,3 +327,18 @@ def test_migrate_sqlite_to_postgres(tmp_path, pg):
     seed(source)
     assert source.migrate_to(pg) == (2, 1)
     check_migrated(pg)
+
+
+def test_smarten_fixes_quotes_apostrophes_and_dashes():
+    from omlgen.typography import smarten
+
+    assert smarten("It's \"a light-hearted test\" - and it's the 'index'.") == "It’s “a light-hearted test”—and it’s the ‘index’."
+    assert smarten("Where else you'll see this") == "Where else you’ll see this"
+    assert smarten("the countries' prices in the '90s, 1,000-1,600 words") == "the countries’ prices in the ’90s, 1,000-1,600 words"
+    assert smarten("Already “curly” and it’s fine—really.") == "Already “curly” and it’s fine—really."
+
+
+def test_generated_lectures_get_typographic_punctuation():
+    llm = FakeLLM()
+    lecture = generate(llm, topic="Why?", category="Business & Strategy", log=lambda _: None)
+    assert "'" not in lecture.one_minute.story + lecture.title

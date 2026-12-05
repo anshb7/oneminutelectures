@@ -18,7 +18,7 @@ import { BookmarkButton } from "@/components/ui/BookmarkButton";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { LectureCard } from "@/components/lectures/LectureCard";
 import { DepthReader } from "@/components/lectures/DepthReader";
-import { DeepDivePanel, FiveMinutePanel, OneMinutePanel } from "@/components/lectures/DepthPanels";
+import { FiveMinutePanel, OneMinutePanel } from "@/components/lectures/DepthPanels";
 import { ReadingProgress } from "@/components/lectures/ReadingProgress";
 import { SourcesList } from "@/components/lectures/SourcesList";
 import { RelatedConcepts } from "@/components/lectures/RelatedConcepts";
@@ -57,7 +57,6 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
   const minutes = {
     one: readingMinutes(om.hook, om.story, om.case_study, om.takeaway),
     five: readingMinutes(...lecture.five_minute.sections.map((s) => `${s.heading} ${s.body}`)),
-    deep: readingMinutes(...lecture.deep_dive.sections.map((s) => `${s.heading} ${s.body}`)),
   };
   const next = await getNextLecture(lecture);
   const related = (await getRelatedLectures(lecture))
@@ -101,7 +100,7 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
             </a>
             {lecture.published_at && <time dateTime={lecture.published_at}>{formatDate(lecture.published_at)}</time>}
             <span>
-              ≈ {minutes.one} min to start <span aria-hidden>·</span> {minutes.one + minutes.five + minutes.deep} min for every depth
+              ≈ {minutes.one} min to start <span aria-hidden>·</span> {minutes.five} min for the full story
             </span>
           </div>
           <div className="mt-6 flex items-center justify-center gap-2">
@@ -127,7 +126,6 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
             panels={{
               one: <OneMinutePanel lecture={lecture} sources={sources} />,
               five: <FiveMinutePanel lecture={lecture} sources={sources} />,
-              deep: <DeepDivePanel lecture={lecture} sources={sources} />,
             }}
           />
         </div>

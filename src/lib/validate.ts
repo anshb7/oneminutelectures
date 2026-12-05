@@ -90,7 +90,7 @@ export function validateLectures(data: unknown): Lecture[] {
     c.strArr(L, "editorial_notes", p);
 
     if (c.obj(L.reading_time_minutes, `${p}.reading_time_minutes`)) {
-      for (const k of ["one_minute", "five_minute", "deep_dive"]) c.num(L.reading_time_minutes, k, `${p}.reading_time_minutes`);
+      for (const k of ["one_minute", "five_minute"]) c.num(L.reading_time_minutes, k, `${p}.reading_time_minutes`);
     }
 
     // Sources
@@ -123,8 +123,10 @@ export function validateLectures(data: unknown): Lecture[] {
     }
 
     // Sectioned depths
+    // deep_dive is retired; older lectures still carry one, so check it only when present.
     for (const depth of ["five_minute", "deep_dive"]) {
       const dp = `${p}.${depth}`;
+      if (depth === "deep_dive" && L[depth] == null) continue;
       if (!c.obj(L[depth], dp)) continue;
       const d = L[depth] as Record<string, unknown>;
       c.num(d, "estimated_word_count", dp);

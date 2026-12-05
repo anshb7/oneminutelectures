@@ -52,7 +52,7 @@ src/app/                      routes (rendered on request from the API)
   explore/, about/            discovery, philosophy
   sitemap.ts, robots.ts       preview-aware
 src/components/
-  lectures/DepthReader.tsx    1 Minute | 5 Minutes | Deep Dive tabs, ?depth= sync
+  lectures/DepthReader.tsx    1 Minute | 5 Minutes tabs, ?depth= sync
   lectures/ExploreClient.tsx  client-side search + filters + saved view
 src/lib/                      types, content loader, validator, bookmarks (localStorage)
 ```
