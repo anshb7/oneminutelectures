@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import { validateLectures } from "./validate";
-import { IS_PREVIEW, TOPIC_INTROS } from "./site";
+import { IS_PREVIEW, TOPIC_INTROS, categoryName } from "./site";
 import type { Lecture, LectureSummary, Source, Topic } from "./types";
 import { slugify } from "./utils";
 
@@ -25,7 +25,7 @@ const getLectures = cache(async (): Promise<Lecture[]> => {
   const url = `${API_URL}/lectures?status=published`;
   const res = await fetch(url, { next: { revalidate: REFRESH_SECONDS, tags: ["lectures"] } });
   if (!res.ok) throw new Error(`Content API returned ${res.status} for ${url}`);
-  return validateLectures(await res.json());
+  return validateLectures(await res.json()).map((l) => ({ ...l, category: categoryName(l.category) }));
 });
 
 export async function getAllLectures(): Promise<Lecture[]> {

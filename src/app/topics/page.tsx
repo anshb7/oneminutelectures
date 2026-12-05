@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getTopicIntro, getTopics } from "@/lib/content";
 import { LectureCover } from "@/components/ui/LectureCover";
+import type { CoverSpec } from "@/lib/covers";
 
 export const metadata: Metadata = {
   title: "Topics",
@@ -12,6 +13,14 @@ export const metadata: Metadata = {
 
 /** Covers shown on each topic card; the story count says how many there are in total. */
 const COVERS_SHOWN = 4;
+
+/** Generic, faded art for the empty slots on a topic with fewer than four stories. Varied so a row doesn't repeat. */
+const PLACEHOLDERS: CoverSpec[] = [
+  { motif: "rings", palette: "paper", variant: 0 },
+  { motif: "field", palette: "sand", variant: 1 },
+  { motif: "stack", palette: "paper", variant: 2 },
+  { motif: "hub", palette: "sand", variant: 3 },
+];
 
 export default async function TopicsPage() {
   const topics = await getTopics();
@@ -48,7 +57,12 @@ export default async function TopicsPage() {
                   return l ? (
                     <LectureCover key={l.slug} slug={l.slug} cover={l.cover} className="aspect-[5/7] w-full rounded-[4px]" />
                   ) : (
-                    <div key={i} className="aspect-[5/7] w-full rounded-[4px] border border-dashed border-rule" />
+                    <LectureCover
+                      key={i}
+                      slug={`${t.slug}-placeholder-${i}`}
+                      cover={PLACEHOLDERS[i]}
+                      className="aspect-[5/7] w-full rounded-[4px] opacity-40 grayscale"
+                    />
                   );
                 })}
               </div>

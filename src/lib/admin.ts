@@ -1,4 +1,5 @@
 import "server-only";
+import { categoryName } from "./site";
 import type { Lecture } from "./types";
 
 /** Server-side calls to the content API's admin routes. The token never reaches the browser. */
@@ -47,8 +48,10 @@ export async function getApiEnv(): Promise<{ env: "dev" | "prod"; can_publish_li
   return (await admin("/admin/env")).json();
 }
 
+const renamed = (l: Lecture): Lecture => ({ ...l, category: categoryName(l.category) });
+
 export async function getDrafts(): Promise<Lecture[]> {
-  return (await admin("/admin/drafts")).json();
+  return ((await admin("/admin/drafts")).json() as Promise<Lecture[]>).then((ls) => ls.map(renamed));
 }
 
 /** Any lecture, draft or published. Undefined if there is none with this slug. */
@@ -59,7 +62,7 @@ export async function getAnyLecture(slug: string): Promise<Lecture | undefined> 
   });
   if (res.status === 404) return undefined;
   if (!res.ok) throw new Error(`Content API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return renamed(await res.json());
 }
 
 export async function publishLecture(slug: string): Promise<void> {
