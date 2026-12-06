@@ -15,7 +15,7 @@ export function FeaturedStory({ lecture }: { lecture: Lecture }) {
             <p className="text-xs font-medium text-accent">Featured · {lecture.category}</p>
             <BookmarkButton slug={lecture.slug} title={lecture.title} />
           </div>
-          <h2 id="featured-heading" className="display text-[2.5rem] sm:text-[3.25rem]">
+          <h2 id="featured-heading" className="display text-[2.25rem] sm:text-[2.75rem]">
             <Link href={href} className="hover:text-ink-2">
               {lecture.title}
             </Link>

@@ -105,7 +105,7 @@ function HandDrawn({ slug, p }: { slug: string; p: Palette }) {
           <g transform="translate(70 72) rotate(-6 130 78)">
             <path d="M0 0 H218 L262 78 L218 156 H0 Z" fill="none" stroke={p.fg} strokeWidth="1.5" />
             <circle cx="226" cy="78" r="7" fill="none" stroke={p.fg} strokeWidth="1.5" />
-            <text x="22" y="112" fontFamily="var(--font-instrument), Georgia, serif" fontSize="92" fill={p.accent} letterSpacing="-3">
+            <text x="22" y="112" fontFamily="var(--font-dm-serif), Georgia, serif" fontSize="92" fill={p.accent} letterSpacing="-3">
               $1.50
             </text>
           </g>

@@ -22,7 +22,7 @@ export function LectureCard({ lecture, className, headingLevel = 3 }: { lecture:
         <p className="text-xs text-ink-3">
           {lecture.category} · {lecture.company}
         </p>
-        <H className="mt-2 font-serif text-[1.625rem] leading-[1.18] tracking-[0.012em] text-ink text-balance">
+        <H className="mt-2 font-serif text-[1.5rem] leading-[1.2] text-ink text-balance">
           <Link
             href={`/lectures/${lecture.slug}`}
             className="decoration-1 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline"

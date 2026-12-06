@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Instrument_Serif } from "next/font/google";
+import { DM_Sans, DM_Serif_Display } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -10,16 +10,16 @@ import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { DEFAULT_DESCRIPTION, IS_PREVIEW, SHORT_NAME, SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
 import { THEME_COLOR } from "@/lib/theme";
 
-// Headlines, titles and quotes. It has one weight, so reading text stays in Inter.
-const instrumentSerif = Instrument_Serif({
+// Headlines, titles and quotes. It has one weight, so reading text stays in DM Sans.
+const dmSerif = DM_Serif_Display({
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
-  variable: "--font-instrument",
+  variable: "--font-dm-serif",
   display: "swap",
 });
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -51,7 +51,7 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${instrumentSerif.variable} ${inter.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${dmSerif.variable} ${dmSans.variable}`}>
       <body className="min-h-dvh">
         <a
           href="#main"

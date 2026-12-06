@@ -16,7 +16,7 @@ export default async function HomePage() {
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-5 pb-12 pt-14 sm:px-8 md:pb-14 md:pt-20">
         <div className="animate-rise max-w-2xl">
-          <h1 className="display text-[3rem] sm:text-[4rem] lg:text-[4.75rem]">
+          <h1 className="display text-[2.75rem] sm:text-[3.75rem] lg:text-[4.5rem]">
             Understand the world through <em className="italic text-accent">real</em> stories.
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-2">

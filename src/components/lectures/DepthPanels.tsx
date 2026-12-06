@@ -32,7 +32,7 @@ export function OneMinutePanel({ lecture, sources }: { lecture: Lecture; sources
   const text = glossaryText(lecture);
   return (
     <div>
-      <p className="font-serif text-[1.75rem] leading-[1.25] tracking-[0.005em] text-ink text-balance sm:text-[2rem]">
+      <p className="font-serif text-[1.75rem] leading-[1.25] text-ink text-balance sm:text-[2rem]">
         {om.hook}
       </p>
 
@@ -97,7 +97,7 @@ function Sections({
           <section aria-labelledby={`${idPrefix}-${slugify(s.heading)}`}>
             <h2
               id={`${idPrefix}-${slugify(s.heading)}`}
-              className="flex items-baseline gap-4 font-serif text-[1.65rem] leading-tight tracking-[0.005em] text-ink sm:text-[1.85rem]"
+              className="flex items-baseline gap-4 font-serif text-[1.65rem] leading-tight text-ink sm:text-[1.85rem]"
             >
               <span className="font-sans text-xs font-medium tabular-nums text-ink-3" aria-hidden>
                 {String(i + 1).padStart(2, "0")}
