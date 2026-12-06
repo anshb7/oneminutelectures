@@ -96,6 +96,33 @@ class Cover(Model):
     variant: int = Field(description="0-3; changes the arrangement within the motif.")
 
 
+class AlsoExplains(Model):
+    question: str = Field(description='An everyday puzzle the same idea explains, phrased like a title: "Why the '
+                          'middle wine on a menu sells best". At most about 12 words, no question mark.')
+    answer: str = Field(description="One or two sentences (at most about 45 words) showing the same mechanism at work there.")
+    source_ids: list[str] = Field(description="Research source ids supporting the answer; at least one.")
+
+
+class GlossaryTerm(Model):
+    term: str = Field(description="The term exactly as it appears in the story text, e.g. switching costs.")
+    definition: str = Field(description="One plain sentence, at most about 25 words, saying what it means here.")
+
+
+class DiagramStep(Model):
+    label: str = Field(description="2-5 words naming the step, e.g. Diners drive further.")
+    detail: str = Field(description="One short sentence, at most about 15 words, saying what happens and why.")
+
+
+class Diagram(Model):
+    kind: Literal["chain", "loop"] = Field(description="chain: cause leads to effect, step by step. loop: the last "
+                                           "step feeds back into the first (a flywheel or vicious circle).")
+    title: str = Field(description='What the diagram shows, at most about 8 words, e.g. "How a restaurant guide sells tyres".')
+    steps: list[DiagramStep] = Field(description="3-5 steps in order.")
+    loop_label: Optional[str] = Field(description="For a loop: a few words on how the last step feeds the first, "
+                                      'e.g. "more readers, more trust in the guide". null for a chain.')
+    after_section: str = Field(description="The heading of the five-minute section the diagram illustrates, copied exactly.")
+
+
 class Lecture(Model):
     id: str = Field(default="", description='Permanent id such as "OML-0007", assigned by the database on first save.')
     slug: str
@@ -119,11 +146,18 @@ class Lecture(Model):
     cover: Optional[Cover] = None
     published_at: Optional[str] = None
     research_verified_on: Optional[str] = None
+    # Reader aids from the explainers step. Older lectures have none until `omlgen enrich` adds them.
+    also_explains: list[AlsoExplains] = Field(default_factory=list)
+    glossary: list[GlossaryTerm] = Field(default_factory=list)
+    diagram: Optional[Diagram] = None
+
+    def cited_ids(self) -> set[str]:
+        sections = self.five_minute.sections + (self.deep_dive.sections if self.deep_dive else [])
+        return (set(self.one_minute.source_ids) | {i for s in sections for i in s.source_ids}
+                | {i for a in self.also_explains for i in a.source_ids})
 
     def unresolved_citations(self) -> list[str]:
-        known = {s.id for s in self.sources}
-        cited = self.one_minute.source_ids + [i for s in self.five_minute.sections + (self.deep_dive.sections if self.deep_dive else []) for i in s.source_ids]
-        return sorted(set(cited) - known)
+        return sorted(self.cited_ids() - {s.id for s in self.sources})
 
 
 class EditorialPolicy(Model):
@@ -174,3 +208,9 @@ class Framing(Model):
 
 class Review(Model):
     notes: list[str]
+
+
+class Explainers(Model):
+    also_explains: list[AlsoExplains] = Field(description="2-3 items, only from parallels in the research; may be empty.")
+    glossary: list[GlossaryTerm] = Field(description="3-8 terms a curious non-specialist might not know.")
+    diagram: Optional[Diagram] = Field(description="The mechanism as a diagram, or null if the story has no clear mechanism.")

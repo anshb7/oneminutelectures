@@ -21,6 +21,7 @@ import { DepthReader } from "@/components/lectures/DepthReader";
 import { FiveMinutePanel, OneMinutePanel } from "@/components/lectures/DepthPanels";
 import { ReadingProgress } from "@/components/lectures/ReadingProgress";
 import { SourcesList } from "@/components/lectures/SourcesList";
+import { AlsoExplains } from "@/components/lectures/AlsoExplains";
 import { RelatedConcepts } from "@/components/lectures/RelatedConcepts";
 
 export async function generateMetadata({ params }: PageProps<"/lectures/[slug]">): Promise<Metadata> {
@@ -128,6 +129,10 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
               five: <FiveMinutePanel lecture={lecture} sources={sources} />,
             }}
           />
+        </div>
+
+        <div className="mx-auto mt-24 max-w-3xl px-5 empty:hidden sm:px-8">
+          <AlsoExplains items={lecture.also_explains} sources={sources} />
         </div>
 
         {/* Key takeaways */}

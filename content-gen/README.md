@@ -28,7 +28,22 @@ omlgen show <slug>                                           # full lecture JSON
 omlgen publish <slug>                                        # same as Publish in /admin
 omlgen export --out lectures.json                            # drafts + published
 omlgen export --out lectures.json --published-only
+omlgen enrich <slug> [<slug>…]                               # add reader aids to older lectures
+omlgen enrich --all                                          # every lecture that has none yet
 ```
+
+### Reader aids
+
+Every new lecture gets three extras from the `explainers` step: **This also explains** (2-3 everyday parallels
+from the research, each with sources, shown below both reading depths), a **glossary** (terms in the story
+readers can tap for a one-line definition; terms not found word-for-word in the text are dropped) and a
+**diagram** of the mechanism (3-5 steps, a chain or a loop, drawn by the site after the section it illustrates).
+
+Lectures written before these existed have none. `omlgen enrich` adds them: a web search finds sourced
+parallels (new sources are appended), then the same step writes all three. The story text isn't rewritten,
+except that an old "Where else you'll see this" section is removed in favour of the new block. Enriched
+lectures keep their status, so run it in dev, read the printout and the local page, then send them to
+production with `export` / `import`. It costs roughly $0.60 per lecture with gpt-5.5, mostly web search.
 
 ## Database
 

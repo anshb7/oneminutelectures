@@ -114,7 +114,7 @@ export function ExploreClient({ lectures, topics }: { lectures: LectureSummary[]
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Try “pricing”, “Nvidia” or “switching costs”"
             autoComplete="off"
-            className="h-14 w-full rounded-full border border-rule bg-paper pl-12 pr-12 font-serif text-lg text-ink placeholder:text-ink-3 focus:border-ink-3 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="h-14 w-full rounded-full border border-rule bg-paper pl-12 pr-12 font-sans text-base text-ink placeholder:text-ink-3 focus:border-ink-3 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button

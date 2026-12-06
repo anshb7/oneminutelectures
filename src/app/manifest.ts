@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { THEME_COLORS } from "@/lib/themeScript";
+import { THEME_COLOR } from "@/lib/theme";
 import { DEFAULT_DESCRIPTION, SHORT_NAME, SITE_NAME } from "@/lib/site";
 
 /** Installable app: opens straight into the swipe feed, in its own window, with the paper theme. */
@@ -13,8 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: THEME_COLORS.dark,
-    theme_color: THEME_COLORS.dark,
+    background_color: THEME_COLOR,
+    theme_color: THEME_COLOR,
     categories: ["education", "books", "business"],
     icons: [
       { src: "/icons/192.png", sizes: "192x192", type: "image/png", purpose: "any" },

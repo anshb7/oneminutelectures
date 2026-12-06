@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { Bookmark, GalleryVerticalEnd, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Wordmark } from "./Wordmark";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const NAV = [
   { href: "/explore", label: "Explore" },
@@ -52,23 +51,21 @@ export function SiteHeader() {
           ))}
           <Link
             href="/feed"
-            className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-sm text-paper transition-colors hover:bg-ink-2"
+            className="ml-2 inline-flex items-center gap-1.5 rounded-lg bg-ink px-3.5 py-1.5 text-sm text-paper transition-colors hover:bg-ink-2"
           >
             <GalleryVerticalEnd className="size-3.5" aria-hidden />
             Swipe
           </Link>
           <Link
             href="/explore?saved=1"
-            className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-rule px-3.5 py-1.5 text-sm text-ink-2 transition-colors hover:border-ink-3 hover:text-ink"
+            className="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-rule px-3.5 py-1.5 text-sm text-ink-2 transition-colors hover:border-ink-3 hover:text-ink"
           >
             <Bookmark className="size-3.5" aria-hidden />
             Saved
           </Link>
-          <ThemeToggle className="ml-1" />
         </nav>
 
         <div className="-mr-2 flex items-center gap-1 md:hidden">
-          <ThemeToggle className="size-10" />
           <button
           type="button"
           className="inline-flex size-10 items-center justify-center rounded-full text-ink"

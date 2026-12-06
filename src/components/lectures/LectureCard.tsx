@@ -8,34 +8,34 @@ import { cn, formatShortDate } from "@/lib/utils";
 export function LectureCard({ lecture, className, headingLevel = 3 }: { lecture: LectureSummary; className?: string; headingLevel?: 2 | 3 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
-    <article className={cn("group relative flex flex-col", className)}>
+    <article
+      className={cn(
+        "group relative flex flex-col overflow-hidden rounded-xl border border-rule bg-paper-2 transition-colors hover:border-ink-3/50 active:scale-[0.99]",
+        className,
+      )}
+    >
       <div className="relative">
-        <LectureCover
-          slug={lecture.slug}
-          cover={lecture.cover}
-          className="aspect-[4/3] rounded-[6px] ring-1 ring-ink/5 transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:-translate-y-0.5 group-active:scale-[0.985]"
-        />
+        <LectureCover slug={lecture.slug} cover={lecture.cover} className="aspect-[16/10]" />
         <BookmarkButton slug={lecture.slug} title={lecture.title} className="absolute right-3 top-3 z-10" />
       </div>
-      <div className="mt-5 flex flex-1 flex-col">
-        <p className="eyebrow text-accent">
-          {lecture.category}
-          <span className="mx-2 text-ink-3/60" aria-hidden>/</span>
-          <span className="text-ink-3">{lecture.company}</span>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-xs text-ink-3">
+          {lecture.category} · {lecture.company}
         </p>
-        <H className="mt-2.5 font-serif text-[1.5rem] leading-[1.15] tracking-[-0.01em] text-ink text-balance">
-          <Link href={`/lectures/${lecture.slug}`} className="after:absolute after:inset-0 after:content-['']">
-            <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[background-size] duration-500 group-hover:bg-[length:100%_1px]">
-              {lecture.title}
-            </span>
+        <H className="mt-2 font-serif text-[1.625rem] leading-[1.18] tracking-[0.012em] text-ink text-balance">
+          <Link
+            href={`/lectures/${lecture.slug}`}
+            className="decoration-1 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline"
+          >
+            {lecture.title}
           </Link>
         </H>
-        <p className="mt-3 text-[0.96875rem] leading-relaxed text-ink-2">{lecture.hook}</p>
+        <p className="mt-2 line-clamp-2 text-[0.9375rem] leading-relaxed text-ink-2">{lecture.hook}</p>
         <p className="mt-auto flex items-center gap-2 pt-4 text-xs text-ink-3">
           {lecture.status === "draft" ? (
-            <span className="rounded-full bg-paper-3 px-2 py-0.5 font-medium text-ink-2">Draft</span>
+            <span className="rounded-md bg-paper-3 px-2 py-0.5 font-medium text-ink-2">Draft</span>
           ) : (
-            lecture.isNew && <span className="rounded-full bg-accent-soft px-2 py-0.5 font-medium text-accent">New</span>
+            lecture.isNew && <span className="rounded-md bg-accent-soft px-2 py-0.5 font-medium text-accent">New</span>
           )}
           {lecture.published_at && (
             <time dateTime={lecture.published_at}>Added {formatShortDate(lecture.published_at)}</time>

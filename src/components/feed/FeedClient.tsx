@@ -530,7 +530,7 @@ const Reel = memo(function Reel({ item, index, saved, onSave, onShare, onNext, o
               <p className="eyebrow" style={{ color: p.accent }}>
                 The story{parts.length > 1 && <span style={muted}> · {i + 1}/{parts.length}</span>}
               </p>
-              <p className="mt-4 font-serif text-[clamp(1.0625rem,2.35svh,1.3rem)] leading-[1.6] text-pretty">{part}</p>
+              <p className="mt-4 font-sans text-[clamp(1rem,2.2svh,1.1875rem)] leading-[1.65] text-pretty">{part}</p>
             </SlideBody>
           </Slide>
         ))}

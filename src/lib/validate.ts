@@ -140,6 +140,41 @@ export function validateLectures(data: unknown): Lecture[] {
         checkRefs(c.strArr(s, "source_ids", sp), `${sp}.source_ids`);
       });
     }
+
+    // Reader aids: optional, since older lectures have none.
+    if (L.also_explains != null) {
+      c.arr(L, "also_explains", p).forEach((a, k) => {
+        const ap = `${p}.also_explains[${k}]`;
+        if (!c.obj(a, ap)) return;
+        c.str(a, "question", ap);
+        c.str(a, "answer", ap);
+        checkRefs(c.strArr(a, "source_ids", ap), `${ap}.source_ids`);
+      });
+    }
+    if (L.glossary != null) {
+      c.arr(L, "glossary", p).forEach((g, k) => {
+        const gp = `${p}.glossary[${k}]`;
+        if (!c.obj(g, gp)) return;
+        c.str(g, "term", gp);
+        c.str(g, "definition", gp);
+      });
+    }
+    if (L.diagram != null && c.obj(L.diagram, `${p}.diagram`)) {
+      const d = L.diagram;
+      const dp = `${p}.diagram`;
+      if (d.kind !== "chain" && d.kind !== "loop") c.fail(`${dp}.kind`, 'expected "chain" or "loop"');
+      c.str(d, "title", dp);
+      c.str(d, "after_section", dp, { nonEmpty: false });
+      c.str(d, "loop_label", dp, { nullable: true });
+      const steps = c.arr(d, "steps", dp);
+      if (steps.length < 2) c.fail(`${dp}.steps`, "must contain at least two steps");
+      steps.forEach((s, k) => {
+        const sp = `${dp}.steps[${k}]`;
+        if (!c.obj(s, sp)) return;
+        c.str(s, "label", sp);
+        c.str(s, "detail", sp);
+      });
+    }
   });
 
   if (c.errors.length) {

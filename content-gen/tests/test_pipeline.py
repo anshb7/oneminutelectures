@@ -9,7 +9,8 @@ from openai.lib._pydantic import to_strict_json_schema
 from omlgen.db import DB
 from omlgen.exporter import export_json, import_json
 from omlgen.pipeline import generate
-from omlgen.schema import Cover, MOTIFS, PaletteName, Framing, OneMinute, Research, Review, Section, Sections, Source, Fact
+from omlgen.schema import (AlsoExplains, Cover, Diagram, DiagramStep, Explainers, Fact, Framing, GlossaryTerm, MOTIFS,
+                           OneMinute, PaletteName, Research, Review, Section, Sections, Source)
 from omlgen.skills import instructions_for
 
 VISITED = "https://example.com/report"
@@ -45,6 +46,28 @@ class FakeLLM:
                                related_concepts=["pricing-strategy"],
                                cover=Cover(motif="steady", palette="sky", variant=6)),
             "editorial-review": Review(notes=["Confirm the 1985 date."]),
+            "explainers": Explainers(
+                also_explains=[
+                    AlsoExplains(question="Why cinemas sell a medium popcorn", answer="The same idea.", source_ids=[self.cite]),
+                    AlsoExplains(question="Why phone plans come in threes", answer="Unsourced.", source_ids=["s9"]),
+                ],
+                glossary=[
+                    GlossaryTerm(term="story", definition="A told sequence of events."),
+                    GlossaryTerm(term="Story", definition="Duplicate."),
+                    GlossaryTerm(term="switching costs", definition="Not in the text."),
+                ],
+                diagram=Diagram(kind="chain", title="How it works", loop_label="ignored for a chain",
+                                steps=[DiagramStep(label=f"Step {i}", detail="Happens.") for i in range(6)],
+                                after_section="No such heading"),
+            ),
+            "parallels": Research(
+                sources=[
+                    Source(id="p1", title="Parallel", publisher="Example", url=VISITED + "?a=1&b=2", year=2025),
+                    Source(id="p2", title="Invented", publisher="Nobody", url="https://made-up.example/y", year=None),
+                ],
+                facts=[Fact(claim="Parallel: cinemas.", source_ids=["p1"]), Fact(claim="Parallel: made up.", source_ids=["p2"])],
+                myths_to_avoid=[],
+            ),
         }
         return outputs[skill], {"https://example.com/report?a=1&b=2"} if web_search else set()
 
@@ -54,7 +77,7 @@ def test_generate_builds_a_grounded_draft():
     lecture = generate(llm, topic="Why Example holds a price", category="Business & Strategy", log=lambda _: None,
                        today=date(2026, 12, 2))
 
-    assert llm.skills == ["research", "one-minute", "five-minute", "framing", "editorial-review"]
+    assert llm.skills == ["research", "one-minute", "five-minute", "explainers", "framing", "editorial-review"]
     assert lecture.company == "Example"
     assert lecture.slug == "example-pricing" and lecture.status == "draft" and lecture.published_at is None
     assert [s.id for s in lecture.sources] == ["s1"], "source never visited by web search is dropped"
@@ -65,6 +88,40 @@ def test_generate_builds_a_grounded_draft():
     assert '"today": "2026-12-02"' in llm.inputs[0], "every step knows today's date"
     assert lecture.cover == Cover(motif="steady", palette="sky", variant=2), "variant is kept in 0-3"
     assert lecture.deep_dive is None, "the deep dive is retired"
+
+
+def test_explainers_are_tidied_for_the_site():
+    lecture = make_lecture()
+    assert [a.question for a in lecture.also_explains] == ["Why cinemas sell a medium popcorn"], "unsourced parallel dropped"
+    assert [g.term for g in lecture.glossary] == ["story"], "terms missing from the text and duplicates are dropped"
+    d = lecture.diagram
+    assert len(d.steps) == 5 and d.after_section == "Before" and d.loop_label is None
+
+
+def test_a_diagram_with_too_few_steps_is_dropped():
+    from omlgen.pipeline import tidy_explainers
+
+    lecture = make_lecture()
+    short = lecture.diagram.model_copy(update={"steps": lecture.diagram.steps[:2]})
+    assert tidy_explainers(lecture.model_copy(update={"diagram": short}), log=lambda _: None).diagram is None
+
+
+def test_enrich_adds_explainers_to_an_older_lecture():
+    from omlgen.pipeline import enrich
+
+    old = make_lecture().model_copy(update={"also_explains": [], "glossary": [], "diagram": None, "status": "published"})
+    where_else = Section(heading="Where else you’ll see this", body="Elsewhere.", source_ids=["s1"])
+    old = old.model_copy(update={"five_minute": old.five_minute.model_copy(update={"sections": old.five_minute.sections + [where_else]})})
+
+    llm = FakeLLM(cite="s2")  # the parallel source p1 is renumbered to s2, after the lecture's own s1
+    enriched = enrich(llm, old, log=lambda _: None)
+    assert llm.skills == ["parallels", "explainers"]
+    assert [s.id for s in enriched.sources] == ["s1", "s2"], "unvisited source dropped; new one renumbered"
+    assert '"claim": "Parallel: cinemas."' in llm.inputs[1] and "made up" not in llm.inputs[1]
+    assert [a.source_ids for a in enriched.also_explains] == [["s2"]]
+    assert [s.heading for s in enriched.five_minute.sections] == ["Before"], "old 'where else' section replaced"
+    assert enriched.status == "published" and enriched.slug == old.slug and enriched.one_minute == old.one_minute
+    assert enriched.unresolved_citations() == []
 
 
 def test_older_lectures_with_a_deep_dive_still_load():
@@ -146,12 +203,12 @@ def test_publish_sets_date(tmp_path):
 
 
 def test_step_schemas_are_valid_openai_structured_outputs():
-    for model in (Research, OneMinute, Sections, Framing, Review):
+    for model in (Research, OneMinute, Sections, Framing, Review, Explainers):
         to_strict_json_schema(model)
 
 
 def test_every_skill_loads_with_house_style():
-    for skill in ("research", "one-minute", "five-minute", "framing", "editorial-review"):
+    for skill in ("research", "one-minute", "five-minute", "explainers", "framing", "editorial-review", "parallels"):
         text = instructions_for(skill)
         assert text.startswith("# House style") and f"# Task: {skill}" in text
 
@@ -179,8 +236,8 @@ def test_run_records_usage_and_cost(tmp_path, monkeypatch):
     assert run.status == "succeeded" and run.slug == "example-pricing"
     lecture = db.get("example-pricing")
     assert lecture.status == "draft" and lecture.published_at is None, "generated lectures wait for review"
-    assert [s["step"] for s in run.steps][0] == "research" and len(run.steps) == 5
-    assert run.cost_usd == pytest.approx(0.05) and run.finished_at
+    assert [s["step"] for s in run.steps][0] == "research" and len(run.steps) == 6
+    assert run.cost_usd == pytest.approx(0.06) and run.finished_at
     assert db.get("example-pricing") is not None
 
 
@@ -252,7 +309,7 @@ def test_failed_run_still_records_what_it_spent(tmp_path, monkeypatch):
         jobs.run(db, run_id, log=lambda _: None)
     run = db.get_run(run_id)
     assert run.status == "failed" and "s2" in run.error
-    assert len(run.steps) == 5 and run.cost_usd == pytest.approx(0.05)
+    assert len(run.steps) == 6 and run.cost_usd == pytest.approx(0.06)
 
 
 # ------------------------------------------------------------------ deployed database

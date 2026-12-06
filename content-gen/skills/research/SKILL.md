@@ -25,7 +25,8 @@ original study, event or policy) and research that, plus how the idea is underst
 - Each fact lists the source ids that directly support it. Record figures exactly as the source
   states them, with units and the period they cover.
 - Add 2-3 parallels: other real cases, ideally from different industries or everyday life, where the
-  same mechanism shows up. Record each as a fact starting "Parallel: ", with its own source.
+  same mechanism shows up. Record each as a fact starting "Parallel: ", with its own source. These
+  become the story's "This also explains" items, so prefer things a reader meets in daily life.
 
 ## Dates and recent events
 - The brief gives today's date. Treat it as now; do not assume your own knowledge is current.

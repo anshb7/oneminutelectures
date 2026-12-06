@@ -8,6 +8,7 @@ import { LectureCover } from "@/components/ui/LectureCover";
 import { DepthReader } from "@/components/lectures/DepthReader";
 import { FiveMinutePanel, OneMinutePanel } from "@/components/lectures/DepthPanels";
 import { SourcesList } from "@/components/lectures/SourcesList";
+import { AlsoExplains } from "@/components/lectures/AlsoExplains";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
 
 export const metadata: Metadata = { title: "Review", robots: { index: false, follow: false } };
@@ -93,6 +94,10 @@ export default async function ReviewPage({ params }: PageProps<"/admin/review/[s
               five: <FiveMinutePanel lecture={lecture} sources={sources} />,
             }}
           />
+        </div>
+
+        <div className="mx-auto mt-20 max-w-3xl px-5 empty:hidden sm:px-8">
+          <AlsoExplains items={lecture.also_explains} sources={sources} />
         </div>
 
         <section aria-labelledby="takeaways-heading" className="mx-auto mt-20 max-w-3xl px-5 sm:px-8">

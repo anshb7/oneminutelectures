@@ -8,15 +8,17 @@
 export type Palette = { bg: string; fg: string; accent: string };
 
 export const PALETTES = {
-  paper: { bg: "#e6ddcb", fg: "#1c1b19", accent: "#a8361b" },
-  sand: { bg: "#d8c9ad", fg: "#2a2723", accent: "#a8361b" },
-  ochre: { bg: "#e3c98f", fg: "#22201c", accent: "#8c2f1a" },
-  sky: { bg: "#c9d6d8", fg: "#1d2526", accent: "#b5482a" },
-  navy: { bg: "#24303d", fg: "#efe6d4", accent: "#d9744f" },
-  forest: { bg: "#2d3529", fg: "#e9e4d3", accent: "#c8b35a" },
-  teal: { bg: "#1f3a3d", fg: "#e6efe9", accent: "#e0a458" },
-  oxblood: { bg: "#4e1f1c", fg: "#f0e3d2", accent: "#e7b85c" },
-  plum: { bg: "#33294a", fg: "#ece4f2", accent: "#e39a6f" },
+  // Graphite: the names are kept (stored specs and the pipeline use them), the colors are greys with
+  // one amber accent. Ochre is the one amber cover, for a little variety in a grid.
+  paper: { bg: "#2a2a2a", fg: "#e6e6e6", accent: "#f0b35a" },
+  sand: { bg: "#262626", fg: "#e6e6e6", accent: "#f0b35a" },
+  ochre: { bg: "#f0b35a", fg: "#141414", accent: "#141414" },
+  sky: { bg: "#2e2e2e", fg: "#e6e6e6", accent: "#f0b35a" },
+  navy: { bg: "#1f1f1f", fg: "#e6e6e6", accent: "#f0b35a" },
+  forest: { bg: "#232323", fg: "#e6e6e6", accent: "#f0b35a" },
+  teal: { bg: "#1c1c1c", fg: "#e6e6e6", accent: "#f0b35a" },
+  oxblood: { bg: "#292929", fg: "#e6e6e6", accent: "#f0b35a" },
+  plum: { bg: "#202020", fg: "#e6e6e6", accent: "#f0b35a" },
 } satisfies Record<string, Palette>;
 
 export type PaletteName = keyof typeof PALETTES;
@@ -82,7 +84,7 @@ export const HAND_DRAWN: Record<string, Palette> = {
   "nvidia-cuda-ecosystem": PALETTES.forest,
   "ikea-flat-pack-economics": PALETTES.sand,
   "ferrari-controlled-scarcity": PALETTES.oxblood,
-  "costco-hot-dog-pricing": { bg: "#e8dcc4", fg: "#1f1d1a", accent: "#a8361b" },
+  "costco-hot-dog-pricing": PALETTES.ochre,
 };
 
 export function hashString(s: string): number {

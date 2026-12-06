@@ -8,33 +8,28 @@ export function FeaturedStory({ lecture }: { lecture: Lecture }) {
   const href = `/lectures/${lecture.slug}`;
   return (
     <section aria-labelledby="featured-heading" className="mx-auto max-w-6xl px-5 sm:px-8">
-      <div className="grid overflow-hidden rounded-[8px] border border-rule bg-paper-2/50 lg:grid-cols-[1.05fr_1fr]">
-        <LectureCover slug={lecture.slug} cover={lecture.cover} className="min-h-[280px] lg:min-h-[520px]" />
-        <div className="flex flex-col p-7 sm:p-10 lg:p-12">
+      <div className="grid overflow-hidden rounded-xl border border-rule bg-paper-2 lg:grid-cols-[1.05fr_1fr]">
+        <LectureCover slug={lecture.slug} cover={lecture.cover} className="min-h-[240px] lg:min-h-[440px]" />
+        <div className="flex flex-col justify-center gap-4 p-7 sm:p-10">
           <div className="flex items-center justify-between gap-4">
-            <p className="eyebrow text-accent">Featured story · {lecture.category}</p>
+            <p className="text-xs font-medium text-accent">Featured · {lecture.category}</p>
             <BookmarkButton slug={lecture.slug} title={lecture.title} />
           </div>
-          <h2 id="featured-heading" className="display mt-5 text-[2.25rem] sm:text-5xl">
+          <h2 id="featured-heading" className="display text-[2.5rem] sm:text-[3.25rem]">
             <Link href={href} className="hover:text-ink-2">
               {lecture.title}
             </Link>
           </h2>
-          <p className="mt-5 text-lg leading-relaxed text-ink-2">{lecture.subtitle}</p>
-
-          <blockquote className="mt-8 border-l-2 border-accent pl-5 font-serif text-xl italic leading-snug text-ink">
-            {lecture.one_minute.hook}
-          </blockquote>
-
-          <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-10">
+          <p className="text-[1.0625rem] leading-relaxed text-ink-2">{lecture.one_minute.hook}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link
               href={href}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[0.9375rem] font-medium text-paper transition-colors hover:bg-ink-2"
+              className="pressable inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-[0.9375rem] font-medium text-paper transition-opacity hover:opacity-90"
             >
-              Read in one minute <ArrowRight className="size-4" aria-hidden />
+              Read · 1 min <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <Link href={`${href}?depth=five`} className="link-underline text-[0.9375rem] text-ink-2 hover:text-ink">
-              Or take five minutes
+            <Link href={`${href}?depth=five`} className="inline-flex h-11 items-center text-[0.9375rem] text-ink-2 hover:text-ink">
+              Deep dive · 5 min
             </Link>
           </div>
         </div>

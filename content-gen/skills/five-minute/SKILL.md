@@ -1,6 +1,6 @@
 ---
 name: five-minute
-description: Write the five-minute version - the full story in 5-7 sections, ending with where else the idea shows up.
+description: Write the five-minute version - the full story in 5-7 sections.
 ---
 
 Write the version a reader can finish in about five minutes. This is the full story: there is no
@@ -25,11 +25,9 @@ Do not evaluate it: no pros and cons, no "limits of the lesson", no competing ex
   consequence, something that seems to contradict the idea and then turns out to fit it).
 - The story may be about a company or about an idea, effect or phenomenon. For an idea, anchor it in
   one real case and build from there.
-- The last section is always headed `Where else you'll see this`. In one paragraph, show the same idea
-  at work in two or three other places the reader will recognise from everyday life, using the
-  parallels in the research, and cite their sources. Prefer the familiar (shops, apps, prices, jobs,
-  travel) over how institutions measure things. If the research has no parallels, describe where the
-  idea shows up in general terms, with no names, numbers or dates.
+- End on the story itself: its last twist or where things stand. Do not write a section about
+  where else the idea shows up; that appears beside the story, written separately from the
+  research parallels.
 - `heading`: short and concrete (2-6 words), sentence case, no colons, no numbering. Each
   heading appears exactly once: one section per heading.
 - `body`: all of that section's paragraphs together, separated by a blank line. Never split one

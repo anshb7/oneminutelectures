@@ -18,6 +18,11 @@ def main(argv: list[str] | None = None) -> None:
 
     sub.add_parser("list", help="list lectures")
 
+    p = sub.add_parser("enrich", help="add 'this also explains', a glossary and a diagram to existing lectures")
+    p.add_argument("slugs", nargs="*", help="lectures to enrich (default with --all: every lecture that has none)")
+    p.add_argument("--all", action="store_true", help="every lecture without explainers")
+    p.add_argument("--force", action="store_true", help="redo lectures that already have explainers")
+
     p = sub.add_parser("show", help="print a lecture as JSON")
     p.add_argument("slug")
 
@@ -38,7 +43,7 @@ def main(argv: list[str] | None = None) -> None:
 
     args = parser.parse_args(argv)
     db = DB(config.DATABASE_URL, env=config.ENV)
-    if args.cmd in ("generate", "publish", "import", "migrate"):
+    if args.cmd in ("generate", "enrich", "publish", "import", "migrate"):
         # Writes: say where, so a production URL in the environment never goes unnoticed.
         print(f"Database: {db.label}")
 
@@ -52,6 +57,9 @@ def main(argv: list[str] | None = None) -> None:
         cost = f"${run.cost_usd:.4f}" if run.cost_usd is not None else "unknown (no price for this model)"
         print(f"Draft '{lecture.slug}': {lecture.title} ({len(lecture.sources)} sources, cost {cost})")
         print("Review and publish it at /admin, or run: omlgen publish " + lecture.slug)
+
+    elif args.cmd == "enrich":
+        enrich_lectures(db, args.slugs, every=args.all, force=args.force)
 
     elif args.cmd == "list":
         for lecture in db.all():
@@ -82,6 +90,50 @@ def main(argv: list[str] | None = None) -> None:
 
         for model in sorted(m.id for m in OpenAI().models.list()):
             print(model)
+
+
+def has_explainers(lecture) -> bool:
+    return bool(lecture.also_explains or lecture.glossary or lecture.diagram)
+
+
+def enrich_lectures(db: DB, slugs: list[str], *, every: bool, force: bool) -> None:
+    """Run the parallels and explainers steps on existing lectures and save them in place (status unchanged).
+    Read the printout, or the lecture on the local site, before sending enriched lectures to production."""
+    from .llm import OpenAILLM
+    from .pipeline import enrich
+
+    if bool(slugs) == every:
+        raise SystemExit("Name the lectures to enrich, or pass --all.")
+    lectures = db.all() if every else []
+    for slug in slugs:
+        lecture = db.get(slug)
+        if lecture is None:
+            raise SystemExit(f"No lecture '{slug}'")
+        lectures.append(lecture)
+    todo = [l for l in lectures if force or not has_explainers(l)]
+    print(f"Enriching {len(todo)} of {len(lectures)} lectures" + ("" if force else " (the rest already have explainers)"))
+
+    total = 0.0
+    for lecture in todo:
+        print(f"\n{lecture.slug}")
+        llm = OpenAILLM(config.OPENAI_MODEL, config.OPENAI_REASONING_EFFORT)
+        llm.ai_session_id = f"enrich-{lecture.slug}"
+        try:
+            enriched = enrich(llm, lecture)
+        except Exception as e:  # one failure shouldn't stop the batch
+            print(f"  failed: {type(e).__name__}: {e}")
+            continue
+        finally:
+            costs = [step["cost_usd"] or 0 for step in llm.usage]
+            total += sum(costs)
+        db.save(enriched)
+        for a in enriched.also_explains:
+            print(f"  also explains: {a.question} [{', '.join(a.source_ids)}]")
+        print(f"  glossary: {', '.join(g.term for g in enriched.glossary) or 'none'}")
+        d = enriched.diagram
+        print(f"  diagram: {d.title} ({d.kind}, {len(d.steps)} steps, after '{d.after_section}')" if d else "  diagram: none")
+        print(f"  cost ${sum(costs):.4f}")
+    print(f"\nTotal cost ${total:.4f}")
 
 
 if __name__ == "__main__":

@@ -20,8 +20,8 @@ const when = (iso: string) =>
 const STATUS_STYLE: Record<Run["status"], string> = {
   queued: "bg-paper-3 text-ink-2",
   running: "bg-accent-soft text-accent",
-  succeeded: "bg-[#dfe8d8] text-[#35552a] dark:bg-[#24331f] dark:text-[#a9c99a]",
-  failed: "bg-[#f3d9d4] text-[#8a2a1a] dark:bg-[#3d1f1a] dark:text-[#eba293]",
+  succeeded: "bg-[#24331f] text-[#a9c99a]",
+  failed: "bg-[#3d1f1a] text-[#eba293]",
 };
 
 function sum(runs: Run[], pick: (r: Run) => number) {
@@ -122,7 +122,7 @@ export default async function AdminPage() {
               required
               rows={4}
               placeholder={"Why Southwest flew only one aircraft type\nHow Lego came back from near-bankruptcy"}
-              className="rounded-[6px] border border-rule bg-paper p-3 font-serif text-lg focus:border-ink-3 focus:outline-none"
+              className="rounded-[6px] border border-rule bg-paper p-3 font-sans text-base focus:border-ink-3 focus:outline-none"
             />
           </label>
           <div className="grid gap-5 sm:grid-cols-2">
@@ -197,7 +197,7 @@ export default async function AdminPage() {
                           </>
                         )}
                       </p>
-                      {r.error && <p className="mt-1 text-[#8a2a1a] dark:text-[#eba293]">{r.error}</p>}
+                      {r.error && <p className="mt-1 text-[#eba293]">{r.error}</p>}
                       {r.steps.length > 0 && (
                         <details className="mt-2">
                           <summary className="cursor-pointer text-ink-3">Cost by step</summary>

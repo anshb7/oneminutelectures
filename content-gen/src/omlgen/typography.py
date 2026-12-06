@@ -46,5 +46,25 @@ def smarten_lecture(lecture: Lecture) -> Lecture:
                 }
             ),
             "key_takeaways": [smarten(t) for t in lecture.key_takeaways],
+            "also_explains": [
+                a.model_copy(update={"question": smarten(a.question), "answer": smarten(a.answer)})
+                for a in lecture.also_explains
+            ],
+            "glossary": [
+                g.model_copy(update={"term": smarten(g.term), "definition": smarten(g.definition)})
+                for g in lecture.glossary
+            ],
+            "diagram": lecture.diagram
+            and lecture.diagram.model_copy(
+                update={
+                    "title": smarten(lecture.diagram.title),
+                    "loop_label": lecture.diagram.loop_label and smarten(lecture.diagram.loop_label),
+                    "after_section": smarten(lecture.diagram.after_section),
+                    "steps": [
+                        s.model_copy(update={"label": smarten(s.label), "detail": smarten(s.detail)})
+                        for s in lecture.diagram.steps
+                    ],
+                }
+            ),
         }
     )

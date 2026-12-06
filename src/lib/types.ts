@@ -35,6 +35,34 @@ export interface SectionedDepth {
   estimated_word_count: number;
 }
 
+/** An everyday thing the story's idea also explains, with its own sources. */
+export interface AlsoExplains {
+  question: string;
+  answer: string;
+  source_ids: SourceId[];
+}
+
+/** A term readers can tap in the story text. `term` appears in the text exactly as written (any case). */
+export interface GlossaryTerm {
+  term: string;
+  definition: string;
+}
+
+export interface DiagramStep {
+  label: string;
+  detail: string;
+}
+
+/** The story's mechanism as numbered steps; a loop's last step feeds back into the first. */
+export interface Diagram {
+  kind: "chain" | "loop";
+  title: string;
+  steps: DiagramStep[];
+  loop_label: string | null;
+  /** Heading of the five-minute section it follows. */
+  after_section: string;
+}
+
 export interface ReadingTimes {
   one_minute: number;
   five_minute: number;
@@ -69,6 +97,10 @@ export interface Lecture {
   cover?: CoverSpec | null;
   published_at: string | null;
   research_verified_on: string | null;
+  /** Reader aids. Missing or empty on lectures written before they existed. */
+  also_explains?: AlsoExplains[];
+  glossary?: GlossaryTerm[];
+  diagram?: Diagram | null;
 }
 
 export interface EditorialPolicy {

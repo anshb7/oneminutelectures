@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import { Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -8,13 +8,14 @@ import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { ServiceWorker } from "@/components/pwa/ServiceWorker";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { DEFAULT_DESCRIPTION, IS_PREVIEW, SHORT_NAME, SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
-import { DEFAULT_THEME, THEME_COLORS, THEME_SCRIPT } from "@/lib/themeScript";
+import { THEME_COLOR } from "@/lib/theme";
 
-const newsreader = Newsreader({
+// Headlines, titles and quotes. It has one weight, so reading text stays in Inter.
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-newsreader",
+  weight: "400",
   style: ["normal", "italic"],
-  axes: ["opsz"],
+  variable: "--font-instrument",
   display: "swap",
 });
 
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} — ${TAGLINE}`, template: `%s · ${SITE_NAME}` },
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
-  appleWebApp: { capable: true, title: SHORT_NAME, statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: SHORT_NAME, statusBarStyle: "black" },
   formatDetection: { telephone: false },
   alternates: { canonical: "/" },
   openGraph: {
@@ -42,25 +43,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: THEME_COLORS[DEFAULT_THEME],
-  colorScheme: "dark light",
+  themeColor: THEME_COLOR,
+  colorScheme: "dark",
   // Lets the installed app draw under the notch and home indicator; components pad with env(safe-area-inset-*).
   viewportFit: "cover",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // suppressHydrationWarning: THEME_SCRIPT may switch data-theme on <html> before React hydrates.
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      className={`${newsreader.variable} ${inter.variable}`}
-      data-theme={DEFAULT_THEME}
-      suppressHydrationWarning
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    <html lang="en" data-scroll-behavior="smooth" className={`${instrumentSerif.variable} ${inter.variable}`}>
       <body className="min-h-dvh">
         <a
           href="#main"
