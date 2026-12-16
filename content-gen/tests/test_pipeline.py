@@ -399,3 +399,62 @@ def test_generated_lectures_get_typographic_punctuation():
     llm = FakeLLM()
     lecture = generate(llm, topic="Why?", category="Business & Strategy", log=lambda _: None)
     assert "'" not in lecture.one_minute.story + lecture.title
+
+
+# ------------------------------------------------------------------ hand-written stories (/new-story)
+
+
+def story_file(words: int = 170) -> str:
+    """The skill's own template, filled in just enough to pass, so the two can't drift apart."""
+    from pathlib import Path
+
+    text = (Path(__file__).parents[2] / ".claude/skills/new-story/template.md").read_text()
+    head = text.rsplit("\n---\n", 1)[0].replace("YYYY-MM-DD", "2026-12-07")
+    head = head.replace("One paragraph, 110-170 words.", "It's " + "word " * 119)
+    extra = "".join(f"  - {{id: s{i}, title: T, publisher: P, url: 'https://example.com/{i}', year: null}}\n" for i in (2, 3, 4))
+    body = "".join(f"## {h} [s1, s2]\n\nexact words {'word ' * words}\n\n" for h in ("One", "Exact heading", "Three", "Four", "Five"))
+    return f"{head}\n{extra}---\n\n{body}"
+
+
+def test_the_new_story_template_passes_the_checks():
+    from omlgen.handwritten import check, parse
+
+    lecture = parse(story_file())
+    assert check(lecture, [], status=lambda _: 200) == ([], [])
+    assert lecture.status == "draft" and lecture.published_at is None
+    assert len(lecture.five_minute.sections) == 5 and lecture.five_minute.sections[0].source_ids == ["s1", "s2"]
+    assert lecture.one_minute.story.startswith("It’s")
+
+
+def test_story_checks_catch_problems():
+    from omlgen.handwritten import check, parse
+
+    text = story_file(words=20).replace("term: exact words", "term: missing words").replace("source_ids: [s4]", "source_ids: [s9]")
+    errors, warnings = check(parse(text), [parse(story_file())], status=lambda u: 404 if u.endswith("/2") else 403)
+    joined = "\n".join(errors)
+    for expected in ("five-minute words", "glossary term not found", "not listed in sources: s9", "never cited: s4", "dead link s2"):
+        assert expected in joined
+    assert any("could not check s1 (403)" in w for w in warnings), "sites that block scripts only warn"
+    with pytest.raises(ValueError, match="Heading"):
+        parse(story_file().replace("## Three [s1, s2]", "## Three"))
+
+
+def test_saving_a_draft_never_touches_prod_or_published_stories(tmp_path, monkeypatch):
+    from omlgen import cli, config, handwritten
+
+    monkeypatch.setattr(handwritten.check, "__kwdefaults__", {"status": lambda _: 200})
+    db = DB(f"sqlite:///{tmp_path / 'test.sqlite3'}")
+    path = tmp_path / "story.md"
+    path.write_text(story_file())
+    monkeypatch.setattr(config, "ENV", "prod")
+    with pytest.raises(SystemExit, match="only saved in dev"):
+        cli.save_draft(db, path, check_only=False)
+    monkeypatch.setattr(config, "ENV", "dev")
+    cli.save_draft(db, path, check_only=True)
+    assert db.all() == []
+    cli.save_draft(db, path, check_only=False)
+    cli.save_draft(db, path, check_only=False)  # a draft can be saved again after edits
+    assert [l.status for l in db.all()] == ["draft"]
+    db.publish("subject-and-idea")
+    with pytest.raises(SystemExit, match="already published"):
+        cli.save_draft(db, path, check_only=False)

@@ -23,6 +23,7 @@ omlgen models                 # models your key can use
 
 ```bash
 omlgen generate --topic "Why Southwest flew only one aircraft type" --category "Business & Strategy"
+omlgen draft out/stories/<slug>.md [--check]                  # save a story written with /new-story (no OpenAI)
 omlgen list
 omlgen show <slug>                                           # full lecture JSON, incl. editor notes
 omlgen publish <slug>                                        # same as Publish in /admin

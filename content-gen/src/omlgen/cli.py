@@ -16,6 +16,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--topic", required=True, help='e.g. "Why Costco keeps its $1.50 hot dog"')
     p.add_argument("--category", required=True)
 
+    p = sub.add_parser("draft", help="check a hand-written story file and save it as a draft (dev only, no OpenAI)")
+    p.add_argument("path", type=Path)
+    p.add_argument("--check", action="store_true", help="only check it, don't save")
+
     sub.add_parser("list", help="list lectures")
 
     p = sub.add_parser("enrich", help="add 'this also explains', a glossary and a diagram to existing lectures")
@@ -43,7 +47,7 @@ def main(argv: list[str] | None = None) -> None:
 
     args = parser.parse_args(argv)
     db = DB(config.DATABASE_URL, env=config.ENV)
-    if args.cmd in ("generate", "enrich", "publish", "import", "migrate"):
+    if args.cmd in ("generate", "draft", "enrich", "publish", "import", "migrate"):
         # Writes: say where, so a production URL in the environment never goes unnoticed.
         print(f"Database: {db.label}")
 
@@ -57,6 +61,9 @@ def main(argv: list[str] | None = None) -> None:
         cost = f"${run.cost_usd:.4f}" if run.cost_usd is not None else "unknown (no price for this model)"
         print(f"Draft '{lecture.slug}': {lecture.title} ({len(lecture.sources)} sources, cost {cost})")
         print("Review and publish it at /admin, or run: omlgen publish " + lecture.slug)
+
+    elif args.cmd == "draft":
+        save_draft(db, args.path, check_only=args.check)
 
     elif args.cmd == "enrich":
         enrich_lectures(db, args.slugs, every=args.all, force=args.force)
@@ -90,6 +97,36 @@ def main(argv: list[str] | None = None) -> None:
 
         for model in sorted(m.id for m in OpenAI().models.list()):
             print(model)
+
+
+def save_draft(db: DB, path: Path, *, check_only: bool) -> None:
+    """Check a story file and save it as a draft. Never touches production or a published story."""
+    from .handwritten import check, load
+
+    if config.ENV != "dev":
+        raise SystemExit("Drafts are only saved in dev. Publish from the local /admin when it's ready.")
+    try:
+        lecture = load(path)
+    except ValueError as e:  # includes pydantic's validation errors
+        raise SystemExit(f"{path}: {e}")
+    current = db.get(lecture.slug)
+    if current and current.status != "draft":
+        raise SystemExit(f"'{lecture.slug}' is already published. Pick another slug.")
+
+    errors, warnings = check(lecture, db.all())
+    for w in warnings:
+        print(f"  warning: {w}")
+    for e in errors:
+        print(f"  error: {e}")
+    if errors:
+        raise SystemExit(f"Not saved: {len(errors)} to fix")
+    summary = f"{lecture.five_minute.estimated_word_count} words, {len(lecture.sources)} sources"
+    if check_only:
+        print(f"Passed: {lecture.title} ({summary})")
+        return
+    db.save(lecture)
+    print(f"Draft saved: {lecture.title} ({summary})")
+    print(f"Review it at http://localhost:3000/admin/review/{lecture.slug}")
 
 
 def has_explainers(lecture) -> bool:
