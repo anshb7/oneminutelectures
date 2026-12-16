@@ -77,11 +77,25 @@ MOTIFS = {
     "topple": "A tall stack starting to tip - leaders falling, transitions, collapses.",
     "balance": "A beam on a fulcrum with weight on each side - bargains, negotiation, risk sharing.",
     "blueprint": "One dashed design copied out to many chips - licensing, neutral platforms.",
+    "pedestal": "One object raised on a column above plain ones - status, prestige, luxury, signalling.",
+    "parity": "The same object twice, with prices of different lengths - like-for-like comparison, exchange rates.",
+    "channels": "Goods reaching buyers directly or through shops on the way - distribution, middlemen, channels.",
+    "tokens": "Notes passed around a ring of people - money, credit, IOUs, trust.",
+    "merge": "Two streams joining into one - deals, partnerships, combining scale.",
+    "tiers": "Three options of rising size, one lit - tiered pricing, decoys, how choices are framed.",
+    "domino": "A row of tiles falling one after another - chain reactions, knock-on effects, cascades.",
+    "orbit": "Small bodies circling a large one - dependence on a dominant player.",
+    "maze": "Nested walls with one lit path to the centre - complexity, rules, finding a way through.",
+    "hourglass": "Sand running through an hourglass - timing, waiting, deadlines, patience.",
+    "iceberg": "A small tip above the water, a large mass below - hidden costs, invisible systems.",
+    "queue": "A line of people waiting at a door - demand, rationing, waiting, scarcity.",
     "rings": "Concentric rings around a point - the neutral default.",
 }
 MotifName = Literal[
     "grid", "field", "stack", "hub", "funnel", "flow", "lanes", "loop", "repeat", "bricks",
-    "steady", "overlap", "sidestep", "few", "threshold", "fork", "topple", "balance", "blueprint", "rings",
+    "steady", "overlap", "sidestep", "few", "threshold", "fork", "topple", "balance", "blueprint",
+    "pedestal", "parity", "channels", "tokens", "merge", "tiers", "domino", "orbit", "maze", "hourglass",
+    "iceberg", "queue", "rings",
 ]
 PaletteName = Literal["paper", "sand", "ochre", "sky", "navy", "forest", "teal", "oxblood", "plum"]
 assert set(get_args(MotifName)) == set(MOTIFS)

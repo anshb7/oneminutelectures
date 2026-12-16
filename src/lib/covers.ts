@@ -44,6 +44,18 @@ export const MOTIFS = {
   topple: "A tall stack starting to tip — leaders falling, transitions.",
   balance: "A beam on a fulcrum with weight on each side — bargains, negotiation, risk sharing.",
   blueprint: "One dashed design copied out to many chips — licensing, neutral platforms.",
+  pedestal: "One object raised on a column above plain ones — status, prestige, luxury, signalling.",
+  parity: "The same object twice, with prices of different lengths — like-for-like comparison, exchange rates.",
+  channels: "Goods reaching buyers directly or through shops on the way — distribution, middlemen, channels.",
+  tokens: "Notes passed around a ring of people — money, credit, IOUs, trust.",
+  merge: "Two streams joining into one — deals, partnerships, combining scale.",
+  tiers: "Three options of rising size, one lit — tiered pricing, decoys, how choices are framed.",
+  domino: "A row of tiles falling one after another — chain reactions, knock-on effects, cascades.",
+  orbit: "Small bodies circling a large one — dependence on a dominant player.",
+  maze: "Nested walls with one lit path to the centre — complexity, rules, finding a way through.",
+  hourglass: "Sand running through an hourglass — timing, waiting, deadlines, patience.",
+  iceberg: "A small tip above the water, a large mass below — hidden costs, invisible systems.",
+  queue: "A line of people waiting at a door — demand, rationing, waiting, scarcity.",
   rings: "Concentric rings around a point — the neutral default.",
 } as const;
 
@@ -76,6 +88,12 @@ export const COVERS: Record<string, CoverSpec> = {
   "spotify-permission-bargain": { motif: "balance", palette: "plum" },
   "arm-chip-design-licensing": { motif: "blueprint", palette: "sand" },
   "nokia-platform-transition": { motif: "topple", palette: "navy" },
+  // These five picked a motif another story already had; overridden so every cover is different.
+  "veblen-goods-i-am-rich": { motif: "pedestal", palette: "oxblood" },
+  "big-mac-index-currency-prices": { motif: "parity", palette: "sky", variant: 1 },
+  "nike-direct-channel-risk": { motif: "channels", palette: "navy" },
+  "irish-bank-strike-pubs": { motif: "tokens", palette: "forest", variant: 2 },
+  "yahoo-microsoft-search-deal": { motif: "merge", palette: "plum" },
 };
 
 /** Covers drawn individually for the original hand-written lectures (see LectureCover). */

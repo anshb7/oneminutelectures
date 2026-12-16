@@ -393,6 +393,272 @@ const MOTIFS: Record<MotifName, (props: Props) => ReactElement> = {
     );
   },
 
+  // One object raised on a column above plain ones.
+  pedestal: ({ p, v }) => (
+    <g strokeWidth="1.5">
+      <path d="M60 246 H340" stroke={p.fg} strokeOpacity="0.4" />
+      {[72, 98, 124, 260, 286, 312].map((x) => (
+        <rect key={x} x={x} y="226" width="18" height="18" rx="2" fill={p.fg} fillOpacity="0.2" stroke={p.fg} strokeOpacity="0.45" />
+      ))}
+      <rect x="178" y="122" width="44" height="116" fill={p.fg} fillOpacity="0.08" stroke={p.fg} strokeOpacity="0.6" />
+      <rect x="168" y="112" width="64" height="10" rx="1" fill={p.bg} stroke={p.fg} strokeOpacity="0.7" />
+      <rect x="164" y="238" width="72" height="8" rx="1" fill={p.bg} stroke={p.fg} strokeOpacity="0.7" />
+      {Array.from({ length: 2 + (v % 2) }, (_, i) => (
+        <circle key={i} cx="200" cy="74" r={32 + i * 14} fill="none" stroke={p.accent} strokeOpacity={0.5 - i * 0.15} strokeDasharray={i ? "3 5" : undefined} />
+      ))}
+      <path d="M200 50 L224 74 L200 98 L176 74 Z" fill={p.accent} stroke="none" />
+    </g>
+  ),
+
+  // The same thing twice, with prices of different lengths beneath.
+  parity: ({ p, v }) => {
+    const long = v % 2;
+    return (
+      <g strokeWidth="1.5" fill="none">
+        {[130, 270].map((cx, i) => (
+          <g key={cx} stroke={p.fg} strokeOpacity="0.75">
+            <rect x={cx - 42} y="74" width="84" height="84" rx="12" fill={p.fg} fillOpacity="0.06" />
+            <circle cx={cx} cy="116" r="22" />
+            <path d={`M${cx - 22} 116 H${cx + 22}`} strokeOpacity="0.4" />
+            <rect x={cx - 42} y="192" width={i === long ? 84 : 40} height="12" rx="3"
+              fill={i === long ? p.accent : p.fg} fillOpacity={i === long ? 1 : 0.35} stroke="none" />
+          </g>
+        ))}
+        <path d="M188 108 H212 M188 124 H212" stroke={p.fg} strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M80 230 H320" stroke={p.fg} strokeOpacity="0.3" strokeDasharray="4 5" />
+      </g>
+    );
+  },
+
+  // Goods reaching buyers directly, or through shops on the way.
+  channels: ({ p, v }) => {
+    const direct = v % 2 === 0;
+    const route = (lit: boolean) => ({ stroke: lit ? p.accent : p.fg, strokeOpacity: lit ? 1 : 0.5, strokeWidth: lit ? 3 : 1.5 });
+    return (
+      <g fill="none">
+        <path d="M100 150 C150 150, 160 82, 200 82 C240 82, 250 150, 300 150" {...route(!direct)} />
+        <path d="M100 150 C150 150, 160 218, 200 218 C240 218, 250 150, 300 150" {...route(false)} />
+        <path d="M100 150 H300" {...route(direct)} strokeDasharray={direct ? "2 8" : "3 6"} strokeLinecap="round" />
+        {[82, 218].map((y) => (
+          <g key={y} stroke={p.fg} strokeWidth="1.5">
+            <rect x="182" y={y - 18} width="36" height="30" rx="2" fill={p.bg} />
+            <path d={`M178 ${y - 18} L200 ${y - 34} L222 ${y - 18}`} />
+          </g>
+        ))}
+        <rect x="62" y="132" width="36" height="36" rx="4" fill={p.accent} />
+        {[[316, 134], [330, 158], [312, 172]].map(([cx, cy]) => (
+          <circle key={cx + cy} cx={cx} cy={cy} r="9" fill={p.fg} fillOpacity="0.8" />
+        ))}
+      </g>
+    );
+  },
+
+  // Notes passed hand to hand around a ring of people.
+  tokens: ({ p, v }) => {
+    const n = 6;
+    const lit = v % n;
+    const at = (k: number) => [r2(200 + 128 * Math.cos((k / n) * 2 * Math.PI - Math.PI / 2)), r2(150 + 84 * Math.sin((k / n) * 2 * Math.PI - Math.PI / 2))] as const;
+    return (
+      <g strokeWidth="1.5">
+        <ellipse cx="200" cy="150" rx="128" ry="84" fill="none" stroke={p.fg} strokeOpacity="0.25" strokeDasharray="3 6" />
+        {Array.from({ length: n }, (_, k) => {
+          const [x, y] = at(k);
+          const [mx, my] = at(k + 0.5);
+          const deg = r2(((k + 0.5) / n) * 360);
+          const on = k === lit;
+          return (
+            <g key={k}>
+              <circle cx={x} cy={y} r="13" fill={p.bg} stroke={p.fg} strokeOpacity="0.75" />
+              <circle cx={x} cy={y} r="4" fill={p.fg} fillOpacity="0.6" stroke="none" />
+              <g transform={`translate(${mx} ${my}) rotate(${deg})`}>
+                <rect x="-15" y="-9" width="30" height="18" rx="2" fill={on ? p.accent : p.bg} stroke={on ? p.accent : p.fg} strokeOpacity="0.8" />
+                <path d="M-8 0 H6 M2 -4 L7 0 L2 4" fill="none" stroke={on ? p.bg : p.fg} strokeOpacity="0.8" strokeWidth="1.25" />
+              </g>
+            </g>
+          );
+        })}
+      </g>
+    );
+  },
+
+  // Two streams joining into one.
+  merge: ({ p, v }) => {
+    const litTop = v % 2 === 1;
+    const band = (top: boolean) =>
+      [0, 1, 2].map((i) => {
+        const y0 = top ? 62 + i * 14 : 210 + i * 14;
+        const y1 = top ? 124 + i * 10 : 158 + i * 10;
+        const lit = top === litTop;
+        return (
+          <path key={`${top}${i}`} d={`M50 ${y0} C150 ${y0}, 170 ${y1}, 240 ${y1} H346`}
+            stroke={lit ? p.accent : p.fg} strokeOpacity={lit ? 1 : 0.5} strokeWidth={lit ? 2.5 : 1.5} />
+        );
+      });
+    return (
+      <g fill="none" strokeLinecap="round">
+        {band(true)}
+        {band(false)}
+        <path d="M240 112 V190" stroke={p.fg} strokeOpacity="0.3" strokeDasharray="3 5" />
+      </g>
+    );
+  },
+
+  // Three options of rising size; one lit.
+  tiers: ({ p, v }) => {
+    const lit = [1, 1, 2, 0][v % 4];
+    const heights = [70, 110, 150];
+    return (
+      <g strokeWidth="1.5">
+        <path d="M70 240 H330" stroke={p.fg} strokeOpacity="0.4" />
+        {heights.map((h, i) => {
+          const x = 92 + i * 76;
+          const on = i === lit;
+          return (
+            <g key={i}>
+              <rect x={x} y={240 - h} width="60" height={h} rx="4" fill={on ? p.accent : p.fg} fillOpacity={on ? 1 : 0.08}
+                stroke={on ? p.accent : p.fg} strokeOpacity="0.7" />
+              {Array.from({ length: i + 1 }, (_, k) => (
+                <circle key={k} cx={x + 30 + (k - i / 2) * 14} cy={256} r="3.5" fill={on ? p.accent : p.fg} fillOpacity={on ? 1 : 0.5} />
+              ))}
+            </g>
+          );
+        })}
+        <path d={`M${122 + lit * 76} ${240 - heights[lit] - 32} v20 M${114 + lit * 76} ${240 - heights[lit] - 20} l8 8 8 -8`}
+          fill="none" stroke={p.accent} strokeWidth="2" />
+      </g>
+    );
+  },
+
+  // A row of tiles falling one after another.
+  domino: ({ p, v }) => {
+    const fallen = 3 + (v % 2);
+    return (
+      <g strokeWidth="1.5">
+        <path d="M56 238 H346" stroke={p.fg} strokeOpacity="0.4" />
+        {Array.from({ length: 7 }, (_, i) => {
+          const x = 74 + i * 38;
+          const angle = i < fallen ? 58 - i * (46 / fallen) : 0;
+          const front = i === fallen - 1;
+          return (
+            <rect key={i} x={x} y="166" width="16" height="72" rx="2" transform={`rotate(${r2(angle)} ${x + 16} 238)`}
+              fill={front ? p.accent : p.fg} fillOpacity={front ? 1 : i < fallen ? 0.3 : 0.1} stroke={front ? p.accent : p.fg} strokeOpacity="0.7" />
+          );
+        })}
+        <path d="M58 140 q-10 -30 20 -42" fill="none" stroke={p.accent} strokeDasharray="3 5" />
+        <path d="M70 92 l10 5 -6 9" fill="none" stroke={p.accent} />
+      </g>
+    );
+  },
+
+  // Small bodies circling a large one.
+  orbit: ({ p, v }) => {
+    const lit = v % 3;
+    const bodies: [number, number, number][] = [[132, 0, 7], [108, 1, 9], [212, 2, 6]];
+    return (
+      <g strokeWidth="1.25" fill="none">
+        {[0, 1, 2].map((k) => (
+          <ellipse key={k} cx="190" cy="150" rx={78 + k * 36} ry={34 + k * 18} transform={`rotate(-14 190 150)`}
+            stroke={p.fg} strokeOpacity={0.45 - k * 0.1} />
+        ))}
+        <circle cx="190" cy="150" r="40" fill={p.fg} fillOpacity="0.14" stroke={p.fg} strokeOpacity="0.7" />
+        <circle cx="190" cy="150" r="22" fill={p.fg} fillOpacity="0.2" stroke="none" />
+        {bodies.map(([deg, k, r], i) => {
+          const a = (deg * Math.PI) / 180;
+          const rx = 78 + k * 36;
+          const ry = 34 + k * 18;
+          const t = (-14 * Math.PI) / 180;
+          const ex = rx * Math.cos(a);
+          const ey = ry * Math.sin(a);
+          const x = r2(190 + ex * Math.cos(t) - ey * Math.sin(t));
+          const y = r2(150 + ex * Math.sin(t) + ey * Math.cos(t));
+          return <circle key={i} cx={x} cy={y} r={r} fill={i === lit ? p.accent : p.fg} stroke="none" fillOpacity={i === lit ? 1 : 0.75} />;
+        })}
+      </g>
+    );
+  },
+
+  // A maze of nested walls with one lit path to the centre.
+  maze: ({ p, v }) => {
+    // Square walls, each with a gap (left or right side, alternating) the path passes through.
+    const wall = (h: number, gapLeft: boolean) => {
+      const [l, r, t, b] = [200 - h, 200 + h, 150 - h, 150 + h];
+      const g = 13;
+      return gapLeft
+        ? `M${l} ${150 - g} V${t} H${r} V${b} H${l} V${150 + g}`
+        : `M${r} ${150 - g} V${t} H${l} V${b} H${r} V${150 + g}`;
+    };
+    return (
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round" transform={v % 2 ? "translate(400 0) scale(-1 1)" : undefined}>
+        <g stroke={p.fg} strokeOpacity="0.6" strokeWidth="2">
+          <path d={wall(110, true)} />
+          <path d={wall(80, false)} />
+          <path d={wall(50, true)} />
+          <path d={wall(20, false)} />
+        </g>
+        <path d="M58 150 H105 V55 H295 V150 H265 V85 H135 V150 H165 V115 H235 V150 H210"
+          stroke={p.accent} strokeWidth="2.5" strokeDasharray="1 7" />
+        <circle cx="200" cy="150" r="7" fill={p.accent} />
+      </g>
+    );
+  },
+
+  // Sand running through an hourglass.
+  hourglass: ({ p, v }) => {
+    const level = 92 + (v % 4) * 9;
+    const half = 44 - (v % 4) * 7;
+    const pile = 214 - (v % 4) * 9;
+    return (
+      <g strokeWidth="1.75" fill="none">
+        <path d="M136 46 H264 M136 254 H264" stroke={p.fg} strokeWidth="3" strokeLinecap="round" />
+        <path d="M152 50 C152 112, 194 128, 194 150 C194 172, 152 188, 152 250 M248 50 C248 112, 206 128, 206 150 C206 172, 248 188, 248 250"
+          stroke={p.fg} strokeOpacity="0.75" />
+        <path d={`M${200 - half} ${level} H${200 + half} L203 146 H197 Z`} fill={p.fg} fillOpacity="0.45" stroke="none" />
+        <path d={`M200 148 V${pile}`} stroke={p.accent} strokeDasharray="2 4" />
+        <path d={`M158 248 Q200 ${pile - 12} 242 248 Z`} fill={p.accent} stroke="none" />
+      </g>
+    );
+  },
+
+  // A small tip above the water, a large mass below.
+  iceberg: ({ p, v }) => {
+    const cx = [212, 176, 236, 196][v % 4];
+    return (
+      <g strokeWidth="1.5">
+        <path d="M156 136 L188 86 L204 102 L216 92 L246 136 Z" fill={p.fg} fillOpacity="0.85" stroke="none" />
+        <path d="M150 140 L112 192 L146 254 L262 258 L300 198 L254 140" fill={p.fg} fillOpacity="0.07" stroke={p.fg} strokeOpacity="0.5" strokeDasharray="5 5" />
+        <path d="M50 140 H350" stroke={p.fg} strokeOpacity="0.55" />
+        {[70, 110, 290, 330].map((x) => (
+          <path key={x} d={`M${x} 128 q6 -6 12 0 t12 0`} fill="none" stroke={p.fg} strokeOpacity="0.35" />
+        ))}
+        <circle cx={cx} cy="204" r="16" fill={p.accent} />
+        <circle cx={cx} cy="204" r="28" fill="none" stroke={p.accent} strokeOpacity="0.45" strokeDasharray="2 4" />
+      </g>
+    );
+  },
+
+  // A line of people waiting at a door.
+  queue: ({ p, v }) => {
+    const lit = [6, 0, 3, 5][v % 4];
+    return (
+      <g strokeWidth="1.5">
+        <path d="M50 238 H350" stroke={p.fg} strokeOpacity="0.4" />
+        <rect x="300" y="104" width="44" height="134" rx="2" fill={p.accent} fillOpacity="0.15" stroke={p.fg} strokeOpacity="0.75" />
+        <circle cx="334" cy="174" r="3" fill={p.fg} />
+        {Array.from({ length: 7 }, (_, i) => {
+          const x = 72 + i * 32;
+          const on = i === lit;
+          const c = on ? p.accent : p.fg;
+          return (
+            <g key={i} fill={c} fillOpacity={on ? 1 : 0.55}>
+              <circle cx={x} cy="176" r="8" />
+              <rect x={x - 10} y="188" width="20" height="50" rx="8" />
+            </g>
+          );
+        })}
+      </g>
+    );
+  },
+
   rings: ({ p }) => (
     <g fill="none" stroke={p.fg} strokeWidth="1.25">
       {[40, 70, 100, 130].map((r) => (

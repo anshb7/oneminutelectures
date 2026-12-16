@@ -29,5 +29,6 @@ this draft is first.
   in this story, not a summary of events. No caveats, warnings or advice.
 - `related_concepts`: all the tags plus at most two more closely related kebab-case concepts.
 - `cover`: the cover art. Pick the `motif` whose description best matches the lecture's central idea,
-  not its industry (a bank run is `topple`, a bargain between two firms is `balance`). Pick a `palette`
+  not its industry (a bank run is `topple`, a chain reaction is `domino`). Every story should look different:
+  prefer a motif no other story uses, and reuse one only when nothing else fits. Pick a `palette`
   that suits the mood; prefer dark palettes for stories about failure or risk. `variant` is 0-3.
