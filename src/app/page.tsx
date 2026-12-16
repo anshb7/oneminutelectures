@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getAllSummaries, getFeaturedLecture, getTopicIntro, getTopics } from "@/lib/content";
+import { getAllSeries, getAllSummaries, getFeaturedLecture, getTopicIntro, getTopics } from "@/lib/content";
 import { LectureCard } from "@/components/lectures/LectureCard";
 import { FeaturedStory } from "@/components/home/FeaturedStory";
+import { SeriesCard } from "@/components/series/SeriesCard";
 
 export default async function HomePage() {
-  const [summaries, featured, topics] = await Promise.all([
+  const [summaries, featured, topics, series] = await Promise.all([
     getAllSummaries(),
     getFeaturedLecture(),
     getTopics(),
+    getAllSeries(),
   ]);
 
   return (
@@ -28,6 +30,30 @@ export default async function HomePage() {
       {featured ? (
         <>
           <FeaturedStory lecture={featured} />
+
+          {/* Series: short sets read in order */}
+          {series.length > 0 && (
+            <section aria-labelledby="series-heading" className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 md:pt-20">
+              <div className="flex flex-wrap items-baseline justify-between gap-4">
+                <div>
+                  <h2 id="series-heading" className="font-serif text-[2rem] leading-none">
+                    Series
+                  </h2>
+                  <p className="mt-2 text-[0.9375rem] text-ink-2">Short sets of stories that build on each other.</p>
+                </div>
+                <Link href="/series" className="inline-flex items-center gap-1.5 text-[0.9375rem] text-ink-2 hover:text-ink">
+                  All series <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              </div>
+              <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {series.slice(0, 3).map((s) => (
+                  <li key={s.slug}>
+                    <SeriesCard series={s} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* All stories */}
           <section aria-labelledby="stories-heading" className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 md:pt-20">

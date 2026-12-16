@@ -3,6 +3,7 @@ import { cache } from "react";
 import { connection } from "next/server";
 import { validateLectures } from "./validate";
 import { IS_PREVIEW, TOPIC_INTROS, categoryName } from "./site";
+import { MIN_SERIES_STORIES, SERIES } from "./series";
 import type { Lecture, LectureSummary, Source, Topic } from "./types";
 import { slugify } from "./utils";
 
@@ -108,6 +109,43 @@ export async function getTopic(slug: string): Promise<Topic | undefined> {
 
 export function getTopicIntro(name: string): string {
   return TOPIC_INTROS[name] ?? `Stories about ${name.toLowerCase()}.`;
+}
+
+/* ---------- Series (hand-picked in src/lib/series.ts) ---------- */
+
+export interface Series {
+  slug: string;
+  title: string;
+  blurb: string;
+  /** In reading order; only stories the API returned. */
+  lectures: LectureSummary[];
+}
+
+/** Every series that has enough published stories, in the order SERIES lists them. */
+export async function getAllSeries(): Promise<Series[]> {
+  const bySlug = new Map((await getLectures()).map((l) => [l.slug, l]));
+  return SERIES.map((s) => ({
+    slug: s.slug,
+    title: s.title,
+    blurb: s.blurb,
+    lectures: s.stories.flatMap((slug) => {
+      const l = bySlug.get(slug);
+      return l ? [toSummary(l)] : [];
+    }),
+  })).filter((s) => s.lectures.length >= MIN_SERIES_STORIES);
+}
+
+export async function getSeries(slug: string): Promise<Series | undefined> {
+  return (await getAllSeries()).find((s) => s.slug === slug);
+}
+
+/** The series a lecture belongs to, with its position (0-based); the first match if it is in several. */
+export async function getSeriesFor(lectureSlug: string): Promise<{ series: Series; index: number } | undefined> {
+  for (const series of await getAllSeries()) {
+    const index = series.lectures.findIndex((l) => l.slug === lectureSlug);
+    if (index >= 0) return { series, index };
+  }
+  return undefined;
 }
 
 /* ---------- Sources ---------- */

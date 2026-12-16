@@ -9,6 +9,7 @@ import { Wordmark } from "./Wordmark";
 
 const NAV = [
   { href: "/explore", label: "Explore" },
+  { href: "/series", label: "Series" },
   { href: "/topics", label: "Topics" },
   { href: "/about", label: "About" },
 ];

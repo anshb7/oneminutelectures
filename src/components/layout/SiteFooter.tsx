@@ -16,6 +16,7 @@ export async function SiteFooter() {
           <h2 className="eyebrow text-ink-3">Read</h2>
           <ul className="mt-4 space-y-2.5 text-[0.9375rem] text-ink-2">
             <li><Link className="hover:text-ink" href="/explore">All stories</Link></li>
+            <li><Link className="hover:text-ink" href="/series">Series</Link></li>
             <li><Link className="hover:text-ink" href="/explore?saved=1">Saved stories</Link></li>
             <li><Link className="hover:text-ink" href="/about">About</Link></li>
           </ul>

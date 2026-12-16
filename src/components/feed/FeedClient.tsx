@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { LectureCover, coverPalette } from "@/components/ui/LectureCover";
 import { toggleBookmark, useBookmarks } from "@/lib/bookmarks";
+import { markRead } from "@/lib/readHistory";
 import type { CoverSpec } from "@/lib/covers";
 import { cn } from "@/lib/utils";
 
@@ -435,6 +436,8 @@ const Reel = memo(function Reel({ item, index, saved, onSave, onShare, onNext, o
     if (s !== slide) {
       setSlide(s);
       onSlide();
+      // Reaching the takeaway finishes the one-minute story (counts toward series progress).
+      if (s >= count - 2) markRead(item.slug, "feed");
     }
   };
 
