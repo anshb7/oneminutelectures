@@ -19,6 +19,9 @@ exception is the five-minute length: 800-1,200 words. Keep it tight and never pa
 Run `cd content-gen && source .venv/bin/activate && omlgen list`. If the topic is already covered, say so and stop.
 
 ## 2. Research
+- Know the lens before you write: finish "After reading this, you'll notice ___" with something the reader
+  will meet again in their own life. The story's job is to make them see the world differently; the ending
+  should leave that lens in their hands, not just close the anecdote.
 - Find the twist first: the fact that makes a stranger say "wait, what?". If the popular version of the story
   turns out to be false, tell the user and suggest the true angle before writing.
 - Open the pages behind the facts you use, especially the hook, quotes and numbers. Search summaries blur details:
