@@ -12,8 +12,8 @@ import {
   resolveConcepts,
   toSummary,
 } from "@/lib/content";
-import { IS_PREVIEW } from "@/lib/site";
-import { formatDate, readingMinutes, slugify } from "@/lib/utils";
+import { IS_PREVIEW, SITE_NAME, SITE_URL } from "@/lib/site";
+import { conceptLabel, formatDate, readingMinutes, slugify } from "@/lib/utils";
 import { LectureCover } from "@/components/ui/LectureCover";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
 import { ShareButton } from "@/components/ui/ShareButton";
@@ -31,21 +31,23 @@ export async function generateMetadata({ params }: PageProps<"/lectures/[slug]">
   const lecture = await getLecture(slug);
   if (!lecture) return {};
   const url = `/lectures/${lecture.slug}`;
+  // The one-minute hook names the concrete facts people search for; the subtitle states the idea.
+  const description = lecture.one_minute.hook || lecture.subtitle;
   return {
     title: lecture.title,
-    description: lecture.subtitle,
+    description,
     keywords: [lecture.company, lecture.category, ...lecture.tags],
     alternates: { canonical: url },
     openGraph: {
       type: "article",
       url,
       title: lecture.title,
-      description: lecture.subtitle,
+      description,
       section: lecture.category,
       tags: lecture.tags,
       ...(lecture.published_at ? { publishedTime: lecture.published_at } : {}),
     },
-    twitter: { card: "summary_large_image", title: lecture.title, description: lecture.subtitle },
+    twitter: { card: "summary_large_image", title: lecture.title, description },
     robots: isIndexable(lecture) ? { index: true, follow: true } : { index: false, follow: !IS_PREVIEW },
   };
 }
@@ -71,6 +73,11 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        // Escape "<" so story text can never close the script tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd(lecture)).replace(/</g, "\\u003c") }}
+      />
       <ReadingProgress targetId="lecture-article" />
 
       {lecture.status === "draft" && (
@@ -234,4 +241,43 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
       )}
     </>
   );
+}
+
+/** Structured data so search engines read the page as an article, with its date, image, topic and place in the site. */
+function articleJsonLd(lecture: NonNullable<Awaited<ReturnType<typeof getLecture>>>) {
+  const url = `${SITE_URL}/lectures/${lecture.slug}`;
+  const site = { "@type": "Organization", name: SITE_NAME, url: SITE_URL };
+  const topicUrl = `${SITE_URL}/topics/${slugify(lecture.category)}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        mainEntityOfPage: url,
+        url,
+        headline: lecture.title,
+        alternativeHeadline: lecture.subtitle,
+        description: lecture.one_minute.hook || lecture.subtitle,
+        image: `${url}/opengraph-image`,
+        ...(lecture.published_at ? { datePublished: lecture.published_at } : {}),
+        ...(lecture.research_verified_on ? { dateModified: lecture.research_verified_on } : {}),
+        articleSection: lecture.category,
+        keywords: lecture.tags.map(conceptLabel).join(", "),
+        about: lecture.company,
+        inLanguage: "en",
+        author: site,
+        publisher: site,
+        citation: lecture.sources.map((s) => s.url),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: lecture.category, item: topicUrl },
+          { "@type": "ListItem", position: 3, name: lecture.title, item: url },
+        ],
+      },
+    ],
+  };
 }
