@@ -32,7 +32,7 @@ export function WholeStory({ minutes, style, children }: { minutes: number; /** 
   return (
     <div ref={ref}>
       {!open && (
-        <p className="px-5 pt-16 text-center">
+        <p className="px-5 pb-20 text-center">
           <button
             type="button"
             onClick={show}
@@ -43,7 +43,7 @@ export function WholeStory({ minutes, style, children }: { minutes: number; /** 
           </button>
         </p>
       )}
-      <div id="whole-story" hidden={!open} className={open ? "animate-fade mt-14" : undefined} style={style}>
+      <div id="whole-story" hidden={!open} className="animate-fade" style={style}>
         <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24">{children}</div>
       </div>
     </div>

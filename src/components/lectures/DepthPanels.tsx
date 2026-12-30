@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import type { NumberedSource } from "@/lib/content";
 import { makeAnnotator } from "@/lib/glossary";
 import type { Diagram, Lecture, Section } from "@/lib/types";
-import { coverPalette, type Palette } from "@/lib/covers";
+import { coverPalette, flipped, type Palette } from "@/lib/covers";
 import { slugify } from "@/lib/utils";
 import { Citations } from "./Citations";
 import { DepthSwitch } from "./DepthReader";
@@ -95,8 +95,6 @@ function Sections({
   palette: Palette;
 }) {
   const after = diagramIndex(sections, diagram);
-  // The panel sits on the story's color, so the diagram takes the same colors flipped.
-  const flipped: Palette = { bg: palette.fg, fg: palette.bg, accent: palette.bg };
   return (
     // Text takes the color around it. Wide enough, the heading stands beside its text and stays in view.
     <div className="@container">
@@ -122,7 +120,8 @@ function Sections({
                 ))}
               </div>
             </section>
-            {i === after && diagram && <MechanismDiagram diagram={diagram} slug={slug} palette={flipped} />}
+            {/* On the story's color, so the diagram takes the same colors flipped. */}
+            {i === after && diagram && <MechanismDiagram diagram={diagram} slug={slug} palette={flipped(palette)} />}
           </Fragment>
         ))}
       </div>

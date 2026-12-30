@@ -7,14 +7,20 @@
 
 import type { CSSProperties } from "react";
 
-export type Palette = { bg: string; fg: string; accent: string };
+export type Palette = {
+  bg: string;
+  fg: string;
+  accent: string;
+  /** Background of the flipped panel, for light palettes whose near-black text color would read as a black bar. */
+  deep?: string;
+};
 
 export const PALETTES = {
   // Deep, muted colors on the dark page. The names are kept because stored specs and the pipeline use them.
-  paper: { bg: "#ece3d2", fg: "#1d1a16", accent: "#9c3212" },
-  sand: { bg: "#d9ad94", fg: "#2b1714", accent: "#7d160d" },
-  ochre: { bg: "#d6a352", fg: "#141414", accent: "#141414" },
-  sky: { bg: "#a5bfcd", fg: "#10202b", accent: "#7f2006" },
+  paper: { bg: "#ece3d2", fg: "#1d1a16", accent: "#9c3212", deep: "#6b3420" },
+  sand: { bg: "#d9ad94", fg: "#2b1714", accent: "#7d160d", deep: "#6a2a20" },
+  ochre: { bg: "#d6a352", fg: "#141414", accent: "#141414", deep: "#5a3a12" },
+  sky: { bg: "#a5bfcd", fg: "#10202b", accent: "#7f2006", deep: "#1f4258" },
   navy: { bg: "#28365f", fg: "#f4efe4", accent: "#e8b75a" },
   forest: { bg: "#214a39", fg: "#f4efe4", accent: "#e8b75a" },
   teal: { bg: "#1a4f4f", fg: "#f4efe4", accent: "#e8c069" },
@@ -22,15 +28,30 @@ export const PALETTES = {
   plum: { bg: "#46335c", fg: "#f3ebf7", accent: "#e3a5b8" },
 } satisfies Record<string, Palette>;
 
-/** Everything a panel in a story's or a section's color needs. Buttons on it use --panel-fg / --panel-bg. */
+/** The palette turned inside out, for a panel that should stand out from the ones around it. */
+export const flipped = (p: Palette): Palette => ({ bg: p.deep ?? p.fg, fg: p.bg, accent: p.bg });
+
+/** One step away from the palette's own background: a quieter panel in the same color. */
+export const shaded = (p: Palette): Palette => ({ ...p, bg: `color-mix(in srgb, ${p.fg} 9%, ${p.bg})` });
+
+/**
+ * Colors for a panel and everything in it. The site's own color tokens are redefined inside the panel, so any
+ * component (text-ink-2, border-rule, bg-paper…) takes the panel's colors without knowing about it.
+ */
 export function panelStyle(p: Palette): CSSProperties {
+  const mix = (amount: number) => `color-mix(in srgb, ${p.fg} ${amount}%, ${p.bg})`;
   return {
     background: p.bg,
     color: p.fg,
+    "--color-paper": p.bg,
+    "--color-paper-2": mix(8),
+    "--color-paper-3": mix(16),
+    "--color-ink": p.fg,
+    "--color-ink-2": mix(90),
+    "--color-ink-3": mix(80),
+    "--color-rule": mix(28),
     "--color-accent": p.accent,
-    "--color-accent-soft": `color-mix(in srgb, ${p.fg} 18%, transparent)`,
-    "--panel-fg": p.fg,
-    "--panel-bg": p.bg,
+    "--color-accent-soft": mix(18),
   } as CSSProperties;
 }
 

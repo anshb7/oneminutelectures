@@ -1,7 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Diagram } from "@/lib/types";
 import { InStep } from "@/components/illustrations/InStep";
-import type { Palette } from "@/lib/covers";
+import { panelStyle, type Palette } from "@/lib/covers";
 import { cn } from "@/lib/utils";
 
 /** Stories whose mechanism has its own moving picture, shown above the steps. */
@@ -21,7 +21,7 @@ export function MechanismDiagram({ diagram, slug, palette: p }: { diagram: Diagr
   return (
     <figure
       className="rounded-xl px-5 py-8 sm:px-9 sm:py-10"
-      style={{ background: p.bg, color: p.fg, "--color-accent": p.accent } as CSSProperties}
+      style={panelStyle(p)}
     >
       <figcaption>
         <p className="text-[0.9375rem] font-medium opacity-75">How it works</p>

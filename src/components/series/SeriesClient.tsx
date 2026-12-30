@@ -81,7 +81,7 @@ export function SeriesContinue({ slugs, className }: { slugs: string[]; classNam
     <Link
       href={`/lectures/${slugs[index]}`}
       className={cn(
-        "pressable relative z-10 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--panel-fg)] px-6 font-medium text-[var(--panel-bg)] hover:opacity-90",
+        "pressable relative z-10 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 font-medium text-paper hover:opacity-90",
         className,
       )}
     >

@@ -52,7 +52,7 @@
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    scroll-padding-top: calc(5rem + env(safe-area-inset-top));
+    scroll-padding-top: 0;
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
@@ -128,6 +128,7 @@
 
   /* Full-screen pages carry their own bar (SiteHeader with `stage`). */
   body:has([data-stage]) .site-header { display: none; }
+  body:has([data-flush]) > footer { margin-top: 0 !important; }
 
   /* Story screens drift in as they are scrolled to, where the browser can tie animation to scroll. */
   @supports (animation-timeline: view()) {
@@ -169,6 +170,12 @@
      (Important rules in a layer win over the site-wide reduced-motion rule below.) */
   @media (prefers-reduced-motion: reduce) {
     .dance-body, .dance-left, .dance-right, .kick { animation-duration: 2s !important; animation-iteration-count: infinite !important; animation-play-state: paused !important; }
+  }
+
+  /* A screen lingers: its content is sticky, and this extra length holds it still for the first stretch of
+     scrolling, so a small flick doesn't send you on (HopBetweenScreens then does the moving). Left out on short windows, where content may not fit. */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 700px), (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 600px) {
+    [data-linger]::after { content: ""; display: block; height: 35svh; }
   }
 
   .no-scrollbar { scrollbar-width: none; }

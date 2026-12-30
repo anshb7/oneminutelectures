@@ -2,6 +2,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getAllLectures } from "@/lib/content";
 import { CoolThing, type CoolThingItem } from "@/components/home/CoolThing";
+import { HopBetweenScreens } from "@/components/home/HopBetweenScreens";
+import { Intro, INTRO_PALETTE } from "@/components/home/Intro";
+import { coverPalette } from "@/lib/covers";
 import { StoryPicker } from "@/components/home/StoryPicker";
 
 /** Facts that need no context at all, so a first visit always starts on one of them. */
@@ -16,6 +19,9 @@ const OPENERS = new Set([
   "house-music-dancing-in-sync",
 ]);
 
+/** Titles on the opening screen. All start with Why or How, so they complete "You'll find out…". */
+const TASTERS = ["zara-responsive-supply-chain", "big-mac-index-currency-prices", "duty-free-shannon-airport"];
+
 function shuffle<T>(list: T[]): T[] {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
@@ -27,7 +33,16 @@ function shuffle<T>(list: T[]): T[] {
 
 export default async function HomePage() {
   const lectures = shuffle(await getAllLectures());
-  const first = lectures.find((l) => OPENERS.has(l.slug)) ?? lectures[0];
+  // Not one in the opening screen's color or already named on it, so scrolling down really is a surprise.
+  const first =
+    lectures.find(
+      (l) => OPENERS.has(l.slug) && !TASTERS.includes(l.slug) && coverPalette(l.slug, l.cover).bg !== INTRO_PALETTE.bg,
+    ) ?? lectures[0];
+  const tasters = TASTERS.flatMap((slug) => lectures.find((l) => l.slug === slug) ?? []).map((l) => ({
+    slug: l.slug,
+    title: l.title,
+    cover: l.cover ?? null,
+  }));
   const items: CoolThingItem[] = [first, ...lectures.filter((l) => l !== first)].filter(Boolean).map((l) => ({
     slug: l.slug,
     about: l.company,
@@ -47,11 +62,11 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Named for search engines and screen readers; on screen the fact speaks for itself. */}
-      <h1 className="sr-only">OffSyllabus: the good stuff they left off the syllabus</h1>
+      <HopBetweenScreens />
+      <Intro tasters={tasters} />
       <CoolThing items={items} />
 
-      <section aria-labelledby="picker-heading" className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 md:pt-20">
+      <section data-screen aria-labelledby="picker-heading" className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 md:pt-20">
         <h2 id="picker-heading" className="display text-[2.25rem] sm:text-[2.75rem]">
           Or pick a story
         </h2>

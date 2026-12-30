@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { getLecture, getNextLecture, getSeriesFor, isIndexable, numberSources } from "@/lib/content";
 import { splitBeats } from "@/lib/beats";
-import { coverPalette, panelStyle } from "@/lib/covers";
+import { coverPalette, flipped, panelStyle, shaded } from "@/lib/covers";
 import { IS_PREVIEW, SITE_NAME, SITE_URL } from "@/lib/site";
 import { conceptLabel, formatDate, readingMinutes, slugify } from "@/lib/utils";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -82,7 +82,8 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
         </div>
       )}
 
-      <article>
+      {/* Color runs down to the footer: no gap above it (globals.css). */}
+      <article data-flush>
         {/* The one-minute story, told in large text on the story's own color. */}
         <div
           className="relative"
@@ -126,66 +127,64 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
         </div>
 
         {/* The takeaway, colors flipped */}
-        <div style={{ background: p.fg, color: p.bg }}>
+        <div style={panelStyle(flipped(p))}>
           <figure className="mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24">
             <p className="font-medium opacity-70">So basically</p>
             <blockquote className="beat display mt-5 text-[clamp(2rem,5vw,4.5rem)] leading-[1.1]">{om.takeaway}</blockquote>
           </figure>
-        </div>
-
-        {/* Reaching this line counts the story as read. */}
-        <ReadMarker slug={lecture.slug} />
-        <div className="px-5">
+          {/* Reaching this line counts the story as read. */}
+          <ReadMarker slug={lecture.slug} />
           <StoryEnd title={lecture.title} text={lecture.hook} />
+          <WholeStory minutes={fiveMinutes} style={colors}>
+            <FiveMinutePanel lecture={lecture} sources={sources} />
+            <section aria-labelledby="takeaways-heading" className="mt-16 md:mt-24">
+              <h2 id="takeaways-heading" className="display text-[2rem] md:text-[2.75rem]">
+                Tell a friend
+              </h2>
+              <ul className="mt-6 grid gap-x-12 md:mt-8 md:grid-cols-2">
+                {lecture.key_takeaways.map((t, i) => (
+                  <li key={i} className="border-t border-current/25 py-5 font-serif text-[1.375rem] leading-snug">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </WholeStory>
         </div>
 
-        <WholeStory minutes={fiveMinutes} style={colors}>
-          <FiveMinutePanel lecture={lecture} sources={sources} />
-          <section aria-labelledby="takeaways-heading" className="mt-16 md:mt-24">
-            <h2 id="takeaways-heading" className="display text-[2rem] md:text-[2.75rem]">
-              Tell a friend
-            </h2>
-            <ul className="mt-6 grid gap-x-12 md:mt-8 md:grid-cols-2">
-              {lecture.key_takeaways.map((t, i) => (
-                <li key={i} className="border-t border-current/25 py-5 font-serif text-[1.375rem] leading-snug">
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </section>
-        </WholeStory>
+        <div className="py-16 md:py-20" style={panelStyle(shaded(p))}>
+          <div className="mx-auto max-w-6xl px-5 pb-14 empty:hidden sm:px-8">
+            <AlsoExplains items={lecture.also_explains} sources={sources} />
+          </div>
 
-        <div className="mx-auto mt-16 max-w-6xl px-5 empty:hidden sm:px-8">
-          <AlsoExplains items={lecture.also_explains} sources={sources} />
-        </div>
-
-        <div className="mx-auto my-14 max-w-6xl px-5 sm:px-8">
-          <SourcesDrawer label={`Where this comes from: ${sources.length} ${sources.length === 1 ? "source" : "sources"}`}>
-            <div className="max-w-3xl">
-              <p className="text-[1.0625rem] leading-relaxed text-ink-2">{om.case_study}</p>
-              <p className="mb-10 mt-3 text-sm text-ink-3">
-                Written with AI from the sources below.
-                {lecture.published_at && (
-                  <>
-                    {" "}Added <time dateTime={lecture.published_at}>{formatDate(lecture.published_at)}</time>.
-                  </>
-                )}
-              </p>
-              <SourcesList lecture={lecture} sources={sources} />
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <SourcesDrawer label={`Where this comes from: ${sources.length} ${sources.length === 1 ? "source" : "sources"}`}>
+              <div className="max-w-3xl">
+                <p className="text-[1.0625rem] leading-relaxed text-ink-2">{om.case_study}</p>
+                <p className="mb-10 mt-3 text-sm text-ink-3">
+                  Written with AI from the sources below.
+                  {lecture.published_at && (
+                    <>
+                      {" "}Added <time dateTime={lecture.published_at}>{formatDate(lecture.published_at)}</time>.
+                    </>
+                  )}
+                </p>
+                <SourcesList lecture={lecture} sources={sources} />
+              </div>
+            </SourcesDrawer>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm text-ink-3">
+              {inSeries ? (
+                <p>
+                  Part {inSeries.index + 1} of {inSeries.series.lectures.length} in{" "}
+                  <Link href={`/series/${inSeries.series.slug}`} className="text-accent underline-offset-4 hover:underline">
+                    {inSeries.series.title}
+                  </Link>
+                </p>
+              ) : (
+                <span />
+              )}
+              <BookmarkButton slug={lecture.slug} title={lecture.title} variant="pill" />
             </div>
-          </SourcesDrawer>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm text-ink-3">
-            {inSeries ? (
-              <p>
-                Part {inSeries.index + 1} of {inSeries.series.lectures.length} in{" "}
-                <Link href={`/series/${inSeries.series.slug}`} className="text-accent underline-offset-4 hover:underline">
-                  {inSeries.series.title}
-                </Link>
-              </p>
-            ) : (
-              <span />
-            )}
-            <BookmarkButton slug={lecture.slug} title={lecture.title} variant="pill" />
           </div>
         </div>
       </article>
