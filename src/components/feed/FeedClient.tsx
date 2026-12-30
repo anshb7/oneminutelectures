@@ -18,7 +18,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { LectureCover, coverPalette } from "@/components/ui/LectureCover";
+import { StoryObject } from "@/components/illustrations/StoryObject";
+import { coverPalette } from "@/components/ui/LectureCover";
 import { toggleBookmark, useBookmarks } from "@/lib/bookmarks";
 import { markRead } from "@/lib/readHistory";
 import type { CoverSpec } from "@/lib/covers";
@@ -500,8 +501,8 @@ const Reel = memo(function Reel({ item, index, saved, onSave, onShare, onNext, o
               Safari with toolbars) it shrinks instead of running under the title. */}
           <div className="mx-auto flex h-full max-w-[520px] flex-col pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[calc(4.75rem+env(safe-area-inset-top))]">
             <div className="relative min-h-0 flex-1" aria-hidden>
-              <div className="absolute inset-0">
-                <LectureCover slug={item.slug} cover={item.cover} fit="contain" className="h-full w-full" />
+              <div className="absolute inset-0 grid place-items-center">
+                <StoryObject slug={item.slug} className="h-[72%] max-h-72 w-auto" />
               </div>
             </div>
             <div className="shrink-0 px-6 pt-4">
@@ -538,18 +539,18 @@ const Reel = memo(function Reel({ item, index, saved, onSave, onShare, onNext, o
           </Slide>
         ))}
 
-        {/* 3. The case in brief + takeaway */}
+        {/* 3. The receipts (case study) + takeaway */}
         <Slide n={parts.length + 2} count={count}>
           <SlideBody>
             <p className="eyebrow" style={muted}>
-              The case in brief
+              The receipts
             </p>
             <p className="mt-3 text-[clamp(0.98rem,2svh,1.1rem)] leading-relaxed" style={muted}>
               {item.caseStudy}
             </p>
             <div className="my-8 h-px" style={{ background: `color-mix(in srgb, ${p.fg} 20%, transparent)` }} />
             <p className="eyebrow" style={{ color: p.accent }}>
-              The takeaway
+              So basically
             </p>
             <blockquote className="mt-3 font-serif text-[clamp(1.5rem,3.6svh,2rem)] italic leading-[1.25] text-balance">
               {item.takeaway}

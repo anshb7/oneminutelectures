@@ -126,6 +126,51 @@
   }
   .pressable:active { transform: scale(0.96); }
 
+  /* Full-screen pages carry their own bar (SiteHeader with `stage`). */
+  body:has([data-stage]) .site-header { display: none; }
+
+  /* Story screens drift in as they are scrolled to, where the browser can tie animation to scroll. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .beat { animation: beat linear both; animation-timeline: view(); animation-range: entry 15% entry 75%; }
+    }
+  }
+  @keyframes beat { from { opacity: 0; transform: translateY(40px); } }
+
+  /* The dancers in InStep: four moves, one per beat, at house tempo (120 a minute). */
+  .dance-body, .dance-left, .dance-right, .kick { animation: 2s var(--ease-out-soft) infinite; }
+  .dance-body { animation-name: dance-body; }
+  .dance-left { animation-name: dance-left; transform-origin: 27px 42px; }
+  .dance-right { animation-name: dance-right; transform-origin: 33px 42px; }
+  .kick { animation-name: kick; opacity: 0.2; }
+  @keyframes dance-body {
+    0%, 18%, 100% { transform: translateY(-4px); }
+    25%, 43% { transform: translateX(5px); }
+    50%, 68% { transform: translateY(3px); }
+    75%, 93% { transform: translateX(-5px); }
+  }
+  @keyframes dance-left {
+    0%, 18%, 100% { transform: rotate(145deg); }
+    25%, 43% { transform: rotate(25deg); }
+    50%, 68% { transform: rotate(55deg); }
+    75%, 93% { transform: rotate(100deg); }
+  }
+  @keyframes dance-right {
+    0%, 18%, 100% { transform: rotate(-145deg); }
+    25%, 43% { transform: rotate(-100deg); }
+    50%, 68% { transform: rotate(-55deg); }
+    75%, 93% { transform: rotate(-25deg); }
+  }
+  @keyframes kick {
+    0% { opacity: 1; }
+    25%, 100% { opacity: 0.2; }
+  }
+  /* Held still, each dancer keeps their own place in the routine, so the picture still makes its point.
+     (Important rules in a layer win over the site-wide reduced-motion rule below.) */
+  @media (prefers-reduced-motion: reduce) {
+    .dance-body, .dance-left, .dance-right, .kick { animation-duration: 2s !important; animation-iteration-count: infinite !important; animation-play-state: paused !important; }
+  }
+
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 

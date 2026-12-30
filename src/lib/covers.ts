@@ -5,21 +5,34 @@
  * COVERS below overrides a lecture's own spec; lectures with neither get one derived from their slug.
  */
 
+import type { CSSProperties } from "react";
+
 export type Palette = { bg: string; fg: string; accent: string };
 
 export const PALETTES = {
-  // Graphite: the names are kept (stored specs and the pipeline use them), the colors are greys with
-  // one amber accent. Ochre is the one amber cover, for a little variety in a grid.
-  paper: { bg: "#2a2a2a", fg: "#e6e6e6", accent: "#f0b35a" },
-  sand: { bg: "#262626", fg: "#e6e6e6", accent: "#f0b35a" },
-  ochre: { bg: "#f0b35a", fg: "#141414", accent: "#141414" },
-  sky: { bg: "#2e2e2e", fg: "#e6e6e6", accent: "#f0b35a" },
-  navy: { bg: "#1f1f1f", fg: "#e6e6e6", accent: "#f0b35a" },
-  forest: { bg: "#232323", fg: "#e6e6e6", accent: "#f0b35a" },
-  teal: { bg: "#1c1c1c", fg: "#e6e6e6", accent: "#f0b35a" },
-  oxblood: { bg: "#292929", fg: "#e6e6e6", accent: "#f0b35a" },
-  plum: { bg: "#202020", fg: "#e6e6e6", accent: "#f0b35a" },
+  // Deep, muted colors on the dark page. The names are kept because stored specs and the pipeline use them.
+  paper: { bg: "#ece3d2", fg: "#1d1a16", accent: "#9c3212" },
+  sand: { bg: "#d9ad94", fg: "#2b1714", accent: "#7d160d" },
+  ochre: { bg: "#d6a352", fg: "#141414", accent: "#141414" },
+  sky: { bg: "#a5bfcd", fg: "#10202b", accent: "#7f2006" },
+  navy: { bg: "#28365f", fg: "#f4efe4", accent: "#e8b75a" },
+  forest: { bg: "#214a39", fg: "#f4efe4", accent: "#e8b75a" },
+  teal: { bg: "#1a4f4f", fg: "#f4efe4", accent: "#e8c069" },
+  oxblood: { bg: "#742b28", fg: "#fbeee0", accent: "#ecbb63" },
+  plum: { bg: "#46335c", fg: "#f3ebf7", accent: "#e3a5b8" },
 } satisfies Record<string, Palette>;
+
+/** Everything a panel in a story's or a section's color needs. Buttons on it use --panel-fg / --panel-bg. */
+export function panelStyle(p: Palette): CSSProperties {
+  return {
+    background: p.bg,
+    color: p.fg,
+    "--color-accent": p.accent,
+    "--color-accent-soft": `color-mix(in srgb, ${p.fg} 18%, transparent)`,
+    "--panel-fg": p.fg,
+    "--panel-bg": p.bg,
+  } as CSSProperties;
+}
 
 export type PaletteName = keyof typeof PALETTES;
 
@@ -141,3 +154,8 @@ export function coverSpec(slug: string, cover?: unknown): CoverSpec {
 export function coverPalette(slug: string, cover?: unknown): Palette {
   return HAND_DRAWN[slug] ?? PALETTES[coverSpec(slug, cover).palette];
 }
+
+const TINTS: PaletteName[] = ["teal", "ochre", "oxblood", "sky", "forest", "sand", "navy", "paper"];
+
+/** Colors for things that aren't stories (series, topics), by their place in the list, so neighbours always differ. */
+export const tint = (index: number): Palette => PALETTES[TINTS[Math.max(0, index) % TINTS.length]];

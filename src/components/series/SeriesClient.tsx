@@ -53,12 +53,12 @@ export function SeriesProgress({ slugs, current, className }: { slugs: string[];
             key={s}
             className={cn(
               "h-1.5 flex-1 rounded-full transition-colors duration-500",
-              read.includes(s) ? "bg-accent" : s === current ? "bg-ink-3" : "bg-rule",
+              read.includes(s) ? "bg-current" : s === current ? "bg-current/50" : "bg-current/20",
             )}
           />
         ))}
       </ol>
-      <p className="shrink-0 text-xs tabular-nums text-ink-3">
+      <p className="shrink-0 text-sm tabular-nums opacity-80">
         {!hydrated || done === 0
           ? "Not started"
           : done === slugs.length
@@ -81,7 +81,7 @@ export function SeriesContinue({ slugs, className }: { slugs: string[]; classNam
     <Link
       href={`/lectures/${slugs[index]}`}
       className={cn(
-        "pressable relative z-10 inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-paper transition-opacity hover:opacity-90",
+        "pressable relative z-10 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--panel-fg)] px-6 font-medium text-[var(--panel-bg)] hover:opacity-90",
         className,
       )}
     >

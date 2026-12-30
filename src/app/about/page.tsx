@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PALETTES } from "@/lib/covers";
+import { PageStage } from "@/components/layout/PageStage";
 import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -11,12 +13,11 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-3xl px-5 pt-12 sm:px-8 md:pt-20">
-      <p className="eyebrow text-accent">About</p>
-      <h1 className="display mt-5 text-5xl sm:text-[4rem]">Sometimes, all it takes is a good story.</h1>
-
+    <>
+      <PageStage palette={PALETTES.paper} title="Sometimes, all it takes is a good story" />
+      <div className="mx-auto max-w-3xl px-5 sm:px-8">
       <div className="article-body mt-12">
-        <p className="dropcap">
+        <p>
           We believe understanding the world shouldn’t require reading an entire textbook or sitting through hours of
           lectures. Sometimes, all it takes is a good story.
         </p>
@@ -39,7 +40,7 @@ export default function AboutPage() {
             ["5 Minutes", "The full story: the puzzle, how it actually works, what happened, and where else you'll see the same idea."],
           ].map(([term, desc]) => (
             <div key={term} className="grid gap-1 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6">
-              <dt className="eyebrow pt-1 text-accent">{term}</dt>
+              <dt className="font-serif text-[1.1875rem] text-ink-3">{term}</dt>
               <dd className="font-serif text-[1.1875rem] leading-snug text-ink">{desc}</dd>
             </div>
           ))}
@@ -68,7 +69,7 @@ export default function AboutPage() {
             further than the evidence, the story says so.
           </li>
           <li className="border-l-2 border-rule pl-5">
-            Illustrations are original and abstract. We don’t use company logos or photography we don’t have rights to.
+            Illustrations are original. We don’t use company logos or photography we don’t have rights to.
           </li>
         </ul>
       </section>
@@ -81,6 +82,7 @@ export default function AboutPage() {
           Explore stories <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

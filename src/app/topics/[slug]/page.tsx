@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTopic, getTopicIntro, getTopics, toSummary } from "@/lib/content";
+import { tint } from "@/lib/covers";
+import { PageStage } from "@/components/layout/PageStage";
 import { LectureCard } from "@/components/lectures/LectureCard";
 
 export async function generateMetadata({ params }: PageProps<"/topics/[slug]">): Promise<Metadata> {
@@ -20,32 +22,27 @@ export default async function TopicPage({ params }: PageProps<"/topics/[slug]">)
   const { slug } = await params;
   const topic = await getTopic(slug);
   if (!topic) notFound();
-  const others = (await getTopics()).filter((t) => t.slug !== topic.slug);
+  const all = await getTopics();
+  const others = all.filter((t) => t.slug !== topic.slug);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-12 sm:px-8 md:pt-20">
-      <nav aria-label="Breadcrumb" className="text-sm text-ink-3">
-        <Link href="/topics" className="link-underline hover:text-ink">Topics</Link>
-        <span className="mx-2" aria-hidden>/</span>
-        <span aria-current="page">{topic.name}</span>
-      </nav>
-      <header className="mt-6 max-w-3xl">
-        <h1 className="display text-5xl sm:text-7xl">{topic.name}</h1>
-        <p className="mt-6 font-serif text-xl leading-snug text-ink-2 sm:text-2xl">{getTopicIntro(topic.name)}</p>
-        <p className="mt-6 text-sm text-ink-3">
-          {topic.lectures.length} {topic.lectures.length === 1 ? "story" : "stories"} so far
-        </p>
-      </header>
-
-      <div className="mt-14 grid gap-x-8 gap-y-14 border-t border-rule pt-12 sm:grid-cols-2 lg:grid-cols-3">
+    <>
+      <PageStage
+        palette={tint(all.findIndex((t) => t.slug === topic.slug))}
+        title={topic.name}
+        intro={getTopicIntro(topic.name)}
+        above={<Link href="/topics" className="hover:underline">Topics</Link>}
+      />
+      <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8 md:pt-14">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {topic.lectures.map((l) => (
           <LectureCard key={l.slug} lecture={toSummary(l)} headingLevel={2} />
         ))}
       </div>
 
       {others.length > 0 && (
-        <aside className="mt-20 border-t border-rule pt-8">
-          <p className="eyebrow text-ink-3">Other topics</p>
+        <aside className="mt-16">
+          <h2 className="display text-3xl">Other topics</h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {others.map((t) => (
               <li key={t.slug}>
@@ -57,6 +54,7 @@ export default async function TopicPage({ params }: PageProps<"/topics/[slug]">)
           </ul>
         </aside>
       )}
-    </div>
+      </div>
+    </>
   );
 }

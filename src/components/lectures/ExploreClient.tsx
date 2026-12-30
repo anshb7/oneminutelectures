@@ -100,8 +100,8 @@ export function ExploreClient({ lectures, topics }: { lectures: LectureSummary[]
     );
 
   return (
-    <div className="mt-12">
-      <div className="sticky top-16 z-20 -mx-5 border-b border-rule bg-paper/95 px-5 pb-4 pt-4 backdrop-blur-sm sm:mx-0 sm:px-0">
+    <div className="pt-4">
+      <div className="sticky top-0 z-20 -mx-5 border-b border-rule bg-paper/95 px-5 pb-4 pt-4 backdrop-blur-sm sm:mx-0 sm:px-0">
         <form role="search" onSubmit={(e) => e.preventDefault()} className="relative">
           <label htmlFor="explore-search" className="sr-only">
             Search stories
@@ -167,7 +167,7 @@ export function ExploreClient({ lectures, topics }: { lectures: LectureSummary[]
       </p>
 
       {results.length > 0 ? (
-        <div className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((l) => (
             <LectureCard key={l.slug} lecture={l} headingLevel={2} />
           ))}

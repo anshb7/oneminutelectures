@@ -14,7 +14,7 @@ function citedIn(lecture: Lecture, id: string): string[] {
 export function SourcesList({ lecture, sources }: { lecture: Lecture; sources: NumberedSource[] }) {
   return (
     <section aria-labelledby="sources-heading">
-      <h2 id="sources-heading" className="display text-3xl">
+      <h2 id="sources-heading" className="display scroll-mt-24 text-2xl">
         Sources and further reading
       </h2>
       <p className="mt-3 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-3">

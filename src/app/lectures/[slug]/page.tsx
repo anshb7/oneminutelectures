@@ -1,30 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Sparkles } from "lucide-react";
-import {
-  getLecture,
-  getNextLecture,
-  getRelatedLectures,
-  getSeriesFor,
-  isIndexable,
-  numberSources,
-  resolveConcepts,
-  toSummary,
-} from "@/lib/content";
+import type { ReactNode } from "react";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { getLecture, getNextLecture, getSeriesFor, isIndexable, numberSources } from "@/lib/content";
+import { splitBeats } from "@/lib/beats";
+import { coverPalette, panelStyle } from "@/lib/covers";
 import { IS_PREVIEW, SITE_NAME, SITE_URL } from "@/lib/site";
 import { conceptLabel, formatDate, readingMinutes, slugify } from "@/lib/utils";
-import { LectureCover } from "@/components/ui/LectureCover";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
-import { ShareButton } from "@/components/ui/ShareButton";
-import { LectureCard } from "@/components/lectures/LectureCard";
-import { DepthReader } from "@/components/lectures/DepthReader";
-import { FiveMinutePanel, OneMinutePanel } from "@/components/lectures/DepthPanels";
-import { ReadingProgress } from "@/components/lectures/ReadingProgress";
-import { SourcesList } from "@/components/lectures/SourcesList";
 import { AlsoExplains } from "@/components/lectures/AlsoExplains";
-import { RelatedConcepts } from "@/components/lectures/RelatedConcepts";
-import { ReadMarker, SeriesProgress } from "@/components/series/SeriesClient";
+import { Citations } from "@/components/lectures/Citations";
+import { FiveMinutePanel, glossaryText } from "@/components/lectures/DepthPanels";
+import { SourcesDrawer } from "@/components/lectures/SourcesDrawer";
+import { SourcesList } from "@/components/lectures/SourcesList";
+import { WholeStory } from "@/components/lectures/WholeStory";
+import { StoryObject } from "@/components/illustrations/StoryObject";
+import { StoryEnd } from "@/components/lectures/StoryEnd";
+import { ReadMarker } from "@/components/series/SeriesClient";
 
 export async function generateMetadata({ params }: PageProps<"/lectures/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -59,17 +53,16 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
 
   const sources = numberSources(lecture);
   const om = lecture.one_minute;
-  const minutes = {
-    one: readingMinutes(om.hook, om.story, om.case_study, om.takeaway),
-    five: readingMinutes(...lecture.five_minute.sections.map((s) => `${s.heading} ${s.body}`)),
-  };
+  const p = coverPalette(lecture.slug, lecture.cover);
+  const colors = panelStyle(p);
+  const text = glossaryText(lecture);
+  const beats = splitBeats(om.story);
+  const fiveMinutes = readingMinutes(...lecture.five_minute.sections.map((s) => `${s.heading} ${s.body}`));
   const inSeries = await getSeriesFor(lecture.slug);
   const nextInSeries = inSeries?.series.lectures[inSeries.index + 1];
   // Inside a series, the next story is the next part; after its last part, the usual next story.
-  const next = nextInSeries ?? (await getNextLecture(lecture));
-  const related = (await getRelatedLectures(lecture))
-    .filter((r) => r.lecture.slug !== next?.slug)
-    .slice(0, 2);
+  const next = nextInSeries ? await getLecture(nextInSeries.slug) : await getNextLecture(lecture);
+  const np = next && coverPalette(next.slug, next.cover);
 
   return (
     <>
@@ -78,7 +71,6 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
         // Escape "<" so story text can never close the script tag.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd(lecture)).replace(/</g, "\\u003c") }}
       />
-      <ReadingProgress targetId="lecture-article" />
 
       {lecture.status === "draft" && (
         // Only reachable locally: the dev API serves drafts so you can see them in place before publishing.
@@ -90,156 +82,141 @@ export default async function LecturePage({ params }: PageProps<"/lectures/[slug
         </div>
       )}
 
-      <article id="lecture-article" className="pb-8">
-        {/* Header */}
-        <header className="mx-auto max-w-4xl px-5 pt-12 text-center sm:px-8 md:pt-20">
-          <p className="eyebrow">
-            <Link href={`/topics/${slugify(lecture.category)}`} className="text-accent hover:text-ink">
-              {lecture.category}
-            </Link>
-            <span className="mx-2 text-ink-3/60" aria-hidden>/</span>
-            <span className="text-ink-3">{lecture.company}</span>
-          </p>
-          <h1 className="display mx-auto mt-6 max-w-[18ch] text-[2.6rem] sm:text-6xl lg:text-[4.5rem]">{lecture.title}</h1>
-          <p className="mx-auto mt-6 max-w-2xl font-serif text-xl leading-snug text-ink-2 sm:text-2xl">{lecture.subtitle}</p>
+      <article>
+        {/* The one-minute story, told in large text on the story's own color. */}
+        <div
+          className="relative"
+          style={colors}
+        >
+          <SiteHeader stage />
+          <header className="mx-auto grid min-h-svh max-w-6xl content-center items-center gap-x-14 gap-y-8 px-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-24 sm:px-8 md:grid-cols-[1fr_minmax(13rem,22rem)] md:pb-16">
+            <div className="animate-fade md:order-2">
+              <StoryObject slug={lecture.slug} className="w-36 sm:w-44 md:w-full" />
+            </div>
+            <div className="animate-rise md:order-1">
+              <h1 className="display text-[clamp(2.4rem,5.6vw,5rem)]">{lecture.title}</h1>
+              <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <a
+                  href="#story"
+                  className="pressable inline-flex h-12 items-center gap-2 rounded-full px-6 font-medium hover:opacity-90"
+                  style={{ background: p.fg, color: p.bg }}
+                >
+                  Read the story <ArrowDown className="size-4" aria-hidden />
+                </a>
+                <a href="#sources-heading" className="text-sm underline decoration-1 underline-offset-4 opacity-75 hover:opacity-100">
+                  AI-generated, {sources.length} {sources.length === 1 ? "source" : "sources"}
+                </a>
+              </div>
+            </div>
+          </header>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm text-ink-3">
-            <a
-              href="#sources-heading"
-              className="inline-flex items-center gap-1.5 rounded-full border border-rule px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-ink-3 hover:text-ink"
-            >
-              <Sparkles className="size-3.5 text-accent" aria-hidden />
-              AI-generated · {sources.length} {sources.length === 1 ? "source" : "sources"} cited
-            </a>
-            {lecture.published_at && <time dateTime={lecture.published_at}>{formatDate(lecture.published_at)}</time>}
-            <span>
-              ≈ {minutes.one} min to start <span aria-hidden>·</span> {minutes.five} min for the full story
-            </span>
+          <div id="story" className="scroll-mt-0 pb-16 pt-10 md:pb-24 md:pt-16">
+            <Beat>
+              <p className="display text-[clamp(1.9rem,4.6vw,4rem)] leading-[1.14]">{om.hook}</p>
+            </Beat>
+            {beats.map((b, i) => (
+              <Beat key={i}>
+                <p className="font-serif text-[clamp(1.45rem,2.9vw,2.5rem)] leading-[1.32]">
+                  {text(b)}
+                  {i === beats.length - 1 && <Citations ids={om.source_ids} sources={sources} />}
+                </p>
+              </Beat>
+            ))}
           </div>
-          <div className="mt-6 flex items-center justify-center gap-2">
-            <ShareButton title={lecture.title} text={lecture.hook} />
-            <BookmarkButton slug={lecture.slug} title={lecture.title} variant="pill" />
-          </div>
-          {inSeries && (
-            <p className="mt-5 text-sm text-ink-3">
-              Part {inSeries.index + 1} of {inSeries.series.lectures.length} in{" "}
-              <Link href={`/series/${inSeries.series.slug}`} className="text-accent underline-offset-4 hover:underline">
-                {inSeries.series.title}
-              </Link>
-            </p>
-          )}
-        </header>
-
-        <div className="mx-auto mt-12 max-w-5xl px-5 sm:px-8">
-          <LectureCover slug={lecture.slug} cover={lecture.cover} className="aspect-[16/9] rounded-[8px] sm:aspect-[21/9]" />
         </div>
 
-        {/* The question that frames the story */}
-        <div className="mx-auto mt-14 max-w-[42rem] px-5 sm:px-0">
-          <p className="eyebrow text-ink-3">The question</p>
-          <p className="mt-3 font-serif text-[1.375rem] italic leading-snug text-ink-2">{lecture.hook}</p>
+        {/* The takeaway, colors flipped */}
+        <div style={{ background: p.fg, color: p.bg }}>
+          <figure className="mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24">
+            <p className="font-medium opacity-70">So basically</p>
+            <blockquote className="beat display mt-5 text-[clamp(2rem,5vw,4.5rem)] leading-[1.1]">{om.takeaway}</blockquote>
+          </figure>
         </div>
 
-        {/* Reading depths */}
-        <div className="mx-auto mt-10 max-w-[42rem] px-5 sm:px-0">
-          <DepthReader
-            minutes={minutes}
-            panels={{
-              one: <OneMinutePanel lecture={lecture} sources={sources} />,
-              five: <FiveMinutePanel lecture={lecture} sources={sources} />,
-            }}
-          />
-          {/* Reaching the end of either depth counts the story as read. */}
-          <ReadMarker slug={lecture.slug} />
+        {/* Reaching this line counts the story as read. */}
+        <ReadMarker slug={lecture.slug} />
+        <div className="px-5">
+          <StoryEnd title={lecture.title} text={lecture.hook} />
         </div>
 
-        <div className="mx-auto mt-24 max-w-3xl px-5 empty:hidden sm:px-8">
+        <WholeStory minutes={fiveMinutes} style={colors}>
+          <FiveMinutePanel lecture={lecture} sources={sources} />
+          <section aria-labelledby="takeaways-heading" className="mt-16 md:mt-24">
+            <h2 id="takeaways-heading" className="display text-[2rem] md:text-[2.75rem]">
+              Tell a friend
+            </h2>
+            <ul className="mt-6 grid gap-x-12 md:mt-8 md:grid-cols-2">
+              {lecture.key_takeaways.map((t, i) => (
+                <li key={i} className="border-t border-current/25 py-5 font-serif text-[1.375rem] leading-snug">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </WholeStory>
+
+        <div className="mx-auto mt-16 max-w-6xl px-5 empty:hidden sm:px-8">
           <AlsoExplains items={lecture.also_explains} sources={sources} />
         </div>
 
-        {/* Key takeaways */}
-        <section aria-labelledby="takeaways-heading" className="mx-auto mt-24 max-w-3xl px-5 sm:px-8">
-          <h2 id="takeaways-heading" className="display text-3xl">
-            Key takeaways
-          </h2>
-          <ol className="mt-6 space-y-0">
-            {lecture.key_takeaways.map((t, i) => (
-              <li key={i} className="grid grid-cols-[2.5rem_1fr] gap-2 border-t border-rule py-5">
-                <span className="font-serif text-2xl leading-none text-accent">{i + 1}</span>
-                <p className="font-serif text-[1.25rem] leading-snug text-ink">{t}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <div className="mx-auto mt-24 max-w-3xl space-y-20 px-5 sm:px-8">
-          <SourcesList lecture={lecture} sources={sources} />
-          <RelatedConcepts concepts={await resolveConcepts(lecture)} />
+        <div className="mx-auto my-14 max-w-6xl px-5 sm:px-8">
+          <SourcesDrawer label={`Where this comes from: ${sources.length} ${sources.length === 1 ? "source" : "sources"}`}>
+            <div className="max-w-3xl">
+              <p className="text-[1.0625rem] leading-relaxed text-ink-2">{om.case_study}</p>
+              <p className="mb-10 mt-3 text-sm text-ink-3">
+                Written with AI from the sources below.
+                {lecture.published_at && (
+                  <>
+                    {" "}Added <time dateTime={lecture.published_at}>{formatDate(lecture.published_at)}</time>.
+                  </>
+                )}
+              </p>
+              <SourcesList lecture={lecture} sources={sources} />
+            </div>
+          </SourcesDrawer>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm text-ink-3">
+            {inSeries ? (
+              <p>
+                Part {inSeries.index + 1} of {inSeries.series.lectures.length} in{" "}
+                <Link href={`/series/${inSeries.series.slug}`} className="text-accent underline-offset-4 hover:underline">
+                  {inSeries.series.title}
+                </Link>
+              </p>
+            ) : (
+              <span />
+            )}
+            <BookmarkButton slug={lecture.slug} title={lecture.title} variant="pill" />
+          </div>
         </div>
       </article>
 
-      {/* Where this story sits in its series */}
-      {inSeries && (
-        <section aria-labelledby="series-heading" className="mx-auto mt-16 max-w-6xl px-5 sm:px-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <p id="series-heading" className="eyebrow text-ink-3">
-              Series · Part {inSeries.index + 1} of {inSeries.series.lectures.length}
-            </p>
-            <Link href={`/series/${inSeries.series.slug}`} className="font-serif text-xl text-ink hover:text-accent">
-              {inSeries.series.title}
-            </Link>
-          </div>
-          <SeriesProgress
-            slugs={inSeries.series.lectures.map((l) => l.slug)}
-            current={lecture.slug}
-            className="mt-4"
-          />
-          {!nextInSeries && (
-            <p className="mt-4 text-[0.9375rem] text-ink-2">
-              That’s the last part.{" "}
-              <Link href="/series" className="text-accent underline-offset-4 hover:underline">
-                Pick another series
-              </Link>
-            </p>
-          )}
-        </section>
-      )}
-
-      {/* Continue reading */}
-      {next && (
-      <section aria-labelledby="next-heading" className={`mx-auto max-w-6xl px-5 sm:px-8 ${inSeries ? "mt-6" : "mt-16"}`}>
-        <Link
-          href={`/lectures/${next.slug}`}
-          className="group grid overflow-hidden rounded-[8px] border border-rule bg-paper-2/60 transition-colors hover:border-ink-3 md:grid-cols-[1fr_1.4fr]"
-        >
-          <LectureCover slug={next.slug} cover={next.cover} className="min-h-[200px]" />
-          <div className="p-7 sm:p-10">
-            <p id="next-heading" className="eyebrow text-ink-3">
-              {nextInSeries ? `Next in series · Part ${inSeries!.index + 2}` : "Next story"}
-            </p>
-            <p className="display mt-3 text-3xl sm:text-4xl">{next.title}</p>
-            <p className="mt-3 leading-relaxed text-ink-2">{next.hook}</p>
-            <span className="mt-6 inline-flex items-center gap-2 text-[0.9375rem] font-medium text-ink">
-              Start reading <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-            </span>
+      {/* Another cool thing, already in its own color */}
+      {next && np && (
+        <Link href={`/lectures/${next.slug}`} className="group block" style={{ background: np.bg, color: np.fg }}>
+          <div className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-8 px-5 py-20 sm:px-8 md:grid-cols-[1fr_minmax(11rem,18rem)]">
+            <StoryObject slug={next.slug} className="w-32 md:order-2 md:w-full" />
+            <div className="md:order-1">
+              <p className="font-medium opacity-75">
+                {nextInSeries ? "Next in the series" : "Next story"}: {next.company}
+              </p>
+              <p className="display mt-4 text-[clamp(1.85rem,4.2vw,3.5rem)] leading-[1.14]">{next.one_minute.hook}</p>
+              <span className="mt-8 inline-flex h-12 items-center gap-2 rounded-full px-6 font-medium" style={{ background: np.fg, color: np.bg }}>
+                Read this one <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+              </span>
+            </div>
           </div>
         </Link>
-      </section>
-      )}
-
-      {related.length > 0 && (
-        <section aria-labelledby="related-heading" className="mx-auto mt-20 max-w-6xl px-5 sm:px-8">
-          <h2 id="related-heading" className="eyebrow border-b border-rule pb-4 text-ink-3">
-            Shares ideas with this story
-          </h2>
-          <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((r) => (
-              <LectureCard key={r.lecture.slug} lecture={toSummary(r.lecture)} />
-            ))}
-          </div>
-        </section>
       )}
     </>
+  );
+}
+
+/** One step of the story: a few sentences in large text, close enough that the next one is always in view. */
+function Beat({ children }: { children: ReactNode }) {
+  return (
+    <div className="mx-auto max-w-6xl px-5 py-5 sm:px-8 md:py-7">
+      <div className="beat max-w-[60rem]">{children}</div>
+    </div>
   );
 }
 
