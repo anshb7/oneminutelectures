@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getAllLectures } from "@/lib/content";
 import { CoolThing, type CoolThingItem } from "@/components/home/CoolThing";
-import { HopBetweenScreens } from "@/components/home/HopBetweenScreens";
 import { Intro, INTRO_PALETTE } from "@/components/home/Intro";
 import { coverPalette } from "@/lib/covers";
 import { StoryPicker } from "@/components/home/StoryPicker";
@@ -62,11 +61,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <HopBetweenScreens />
       <Intro tasters={tasters} />
       <CoolThing items={items} />
 
-      <section data-screen aria-labelledby="picker-heading" className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 md:pt-20">
+      <section aria-labelledby="picker-heading" className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 md:pt-20">
         <h2 id="picker-heading" className="display text-[2.25rem] sm:text-[2.75rem]">
           Or pick a story
         </h2>

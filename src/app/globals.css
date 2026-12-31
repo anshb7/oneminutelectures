@@ -172,12 +172,6 @@
     .dance-body, .dance-left, .dance-right, .kick { animation-duration: 2s !important; animation-iteration-count: infinite !important; animation-play-state: paused !important; }
   }
 
-  /* A screen lingers: its content is sticky, and this extra length holds it still for the first stretch of
-     scrolling, so a small flick doesn't send you on (HopBetweenScreens then does the moving). Left out on short windows, where content may not fit. */
-  @media (prefers-reduced-motion: no-preference) and (min-height: 700px), (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 600px) {
-    [data-linger]::after { content: ""; display: block; height: 35svh; }
-  }
-
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 

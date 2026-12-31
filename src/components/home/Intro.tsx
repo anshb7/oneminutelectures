@@ -9,8 +9,8 @@ export const INTRO_PALETTE = PALETTES.paper;
 /** The first screen: what this place is, with a few real titles as a taste. Scrolling on leads to a surprise story. */
 export function Intro({ tasters }: { tasters: { slug: string; title: string; cover: CoverSpec | null }[] }) {
   return (
-    <div data-screen data-linger style={panelStyle(INTRO_PALETTE)}>
-      <section className="sticky top-0">
+    <div style={panelStyle(INTRO_PALETTE)}>
+      <section className="relative">
         <SiteHeader stage />
         <div className="mx-auto grid min-h-svh max-w-6xl content-center items-center gap-x-16 gap-y-10 px-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-24 sm:px-8 md:grid-cols-[7fr_5fr] md:pb-16">
           <div className="animate-rise">

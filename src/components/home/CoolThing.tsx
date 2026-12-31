@@ -28,16 +28,13 @@ export function CoolThing({ items: initial }: { items: CoolThingItem[] }) {
   const p = coverPalette(item.slug, item.cover);
 
   return (
-    // It only lingers while closed: the opened story can be taller than the screen and has to scroll normally.
     <div
       id="surprise"
       ref={ref}
-      data-screen
-      data-linger={open ? undefined : ""}
       className="transition-colors duration-500"
       style={{ background: p.bg, color: p.fg }}
     >
-      <section aria-label="One cool thing" className="sticky top-0">
+      <section aria-label="One cool thing" className="relative">
       <div className="mx-auto grid min-h-svh max-w-6xl content-center items-center gap-x-14 gap-y-6 px-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-16 sm:px-8 md:grid-cols-[1fr_minmax(13rem,22rem)] md:pb-16">
         <div key={`c-${index}`} className="animate-fade md:sticky md:top-28 md:order-2 md:self-start">
           <StoryObject slug={item.slug} className="w-28 sm:w-36 md:w-full" />
