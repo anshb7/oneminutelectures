@@ -66,7 +66,7 @@ one and say so. Mark each pitch:
 - **Lead**: promising but not confirmed yet.
 Drop anything you found to be false.
 
-Each pitch must fit a site category (`Business`, `Technology` or `Economics & Markets`). If a great one
+Each pitch must fit a site category (`Business`, `Technology`, `Economics & Markets` or `Science & Culture`). If a great one
 doesn't, pitch it anyway and say it needs a new category.
 
 ## 5. Pitch

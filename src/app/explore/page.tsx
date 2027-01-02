@@ -8,7 +8,7 @@ import { ExploreClient } from "@/components/lectures/ExploreClient";
 
 export const metadata: Metadata = {
   title: "Explore stories",
-  description: "Search and filter every OffSyllabus case study by topic, company and concept.",
+  description: "Search all the OffSyllabus stories, or browse them by topic.",
   alternates: { canonical: "/explore" },
 };
 
@@ -19,8 +19,8 @@ export default async function ExplorePage() {
     <>
       <PageStage
         palette={PALETTES.forest}
-        title="Every story, one place"
-        intro="Search by company, idea or question, or narrow it down by topic. Saved stories stay on this device."
+        title="Find a story"
+        intro="Search for a company, an idea or a question, or pick a topic."
       />
       <div className="mx-auto max-w-6xl px-5 pb-8 sm:px-8">
       {/* The fallback is the full, server-rendered grid, so the page is useful before (or without) JavaScript. */}

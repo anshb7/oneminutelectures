@@ -112,7 +112,7 @@ export function ExploreClient({ lectures, topics }: { lectures: LectureSummary[]
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Try “pricing”, “Nvidia” or “switching costs”"
+            placeholder="Try “burger”, “Nokia” or “airport”"
             autoComplete="off"
             className="h-14 w-full rounded-full border border-rule bg-paper pl-12 pr-12 font-sans text-base text-ink placeholder:text-ink-3 focus:border-ink-3 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
@@ -196,7 +196,7 @@ function EmptyState({ noStories, savedOnly, hasBookmarks, query, onClear }: { no
         {noSaved ? (
           <>
             Tap the <Bookmark className="inline size-4 -translate-y-px" aria-label="bookmark" /> on any story to keep it
-            here. Saved stories stay in this browser—no account needed.
+            here. Saved stories stay in this browser, so you don’t need an account.
           </>
         ) : query.trim() ? (
           <>There’s nothing for “{query.trim()}” yet. Try a company name or a broader idea like “pricing” or “platform”.</>

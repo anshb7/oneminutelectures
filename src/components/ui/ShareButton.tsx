@@ -58,7 +58,7 @@ export function ShareButton({ title, text }: { title: string; text?: string }) {
       </span>
       {status === "error" && (
         <span className="absolute left-0 top-full mt-2 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-xs text-paper">
-          Couldn’t copy—use the address bar.
+          Couldn’t copy. Use the address bar.
         </span>
       )}
     </span>

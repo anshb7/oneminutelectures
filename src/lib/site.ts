@@ -1,10 +1,10 @@
 export const SITE_NAME = "OffSyllabus";
 /** Under the icon on a home screen. */
 export const SHORT_NAME = "OffSyllabus";
-export const TAGLINE = "Understand the world through real stories.";
-export const SUPPORTING = "Start with a minute. Go as deep as your curiosity takes you.";
+export const TAGLINE = "Learn something odd today";
+export const SUPPORTING = "Odd true stories, about a minute each.";
 export const DEFAULT_DESCRIPTION =
-  "Big ideas, explained through fascinating case studies. Start with a minute. Go deeper when curiosity strikes.";
+  "True stories about the odd reasons things work the way they do. Each one takes about a minute to read.";
 
 /**
  * The site's public origin (canonical URLs, share previews, sitemap). NEXT_PUBLIC_SITE_URL if set;
@@ -51,11 +51,13 @@ export const categoryName = (category: string): string => CATEGORY_RENAMES[categ
 /** Short, non-factual introductions for topic pages, keyed by the category string used in content. */
 export const TOPIC_INTROS: Record<string, string> = {
   Business:
-    "How companies decide what to sell, how to price it and where to compete—told through the moments when those choices mattered.",
+    "Why shops, airlines and brands do the strange things they do, and how it makes them money.",
   Technology:
-    "Where engineering and competition meet: why platforms, tools and ecosystems can matter as much as the technology itself.",
+    "Phones, chips, cameras and apps: how they took off, and how some of the biggest names lost.",
   "Economics & Markets":
-    "How prices, incentives and markets behave in practice—seen through the cases where the textbook met the real world.",
+    "Burgers that measure money, a $1,000 app that did nothing, and a country that ran without banks.",
+  "Science & Culture":
+    "Music, bodies, habits and the things people do without knowing why.",
 };
 
 export const DEPTH_LABELS = {

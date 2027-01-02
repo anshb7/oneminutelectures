@@ -32,7 +32,7 @@ export const SERIES: SeriesDef[] = [
     slug: "how-platforms-win",
     title: "How platforms win",
     blurb:
-      "Rent it out, give it away, make it hard to leave. How a few companies became the ground everyone else builds on.",
+      "Rent it out, give it away, make it hard to leave. Five companies that other companies can’t easily do without.",
     stories: [
       "aws-infrastructure-primitives",
       "android-open-platform-scale",
@@ -45,14 +45,14 @@ export const SERIES: SeriesDef[] = [
     slug: "how-giants-miss-the-turn",
     title: "How giants miss the turn",
     blurb:
-      "Kodak invented the digital camera. Intel was offered the iPhone. Nokia led the smartphone market. Each lost the next race, for reasons that made sense at the time.",
+      "Kodak invented the digital camera. Intel was offered the iPhone. Nokia led the smartphone market. All three still lost. Here’s how.",
     stories: ["kodak-digital-profit-trap", "intel-smartphone-margin-filter", "nokia-platform-transition"],
   },
   {
     slug: "less-sells-more",
     title: "Why less sells more",
     blurb:
-      "Fewer products, one type of plane, ten peanut butters, a weaker console. Companies that grew by offering less than their rivals.",
+      "Fewer products, one type of plane, ten peanut butters, a weaker console. Five companies that did better by offering less.",
     stories: [
       "apple-product-line-focus",
       "trader-joes-limited-assortment",
@@ -65,7 +65,7 @@ export const SERIES: SeriesDef[] = [
     slug: "the-machinery-you-never-see",
     title: "The machinery you never see",
     blurb:
-      "Half-empty trucks, shops opened next door to each other, a production line any worker can stop. The quiet systems behind brands you know.",
+      "Half-empty trucks, shops opened next door to each other, a production line any worker can stop. How four famous brands really work.",
     stories: [
       "zara-responsive-supply-chain",
       "toyota-lean-production",

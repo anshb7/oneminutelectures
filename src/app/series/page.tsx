@@ -4,7 +4,7 @@ import { PALETTES, tint } from "@/lib/covers";
 import { PageStage } from "@/components/layout/PageStage";
 import { SeriesCard } from "@/components/series/SeriesCard";
 
-const DESCRIPTION = "Short sets of stories that build on each other. Read them in order, a few minutes at a time.";
+const DESCRIPTION = "Stories that go well together, best read in order.";
 
 export const metadata: Metadata = {
   title: "Series",

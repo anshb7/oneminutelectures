@@ -1,6 +1,6 @@
 # OffSyllabus
 
-Understand the world through real stories. Start with a minute. Go as deep as your curiosity takes you.
+Odd true stories, about a minute each.
 
 ## Run locally
 

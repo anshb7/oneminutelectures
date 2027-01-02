@@ -7,7 +7,7 @@ import { PALETTES, panelStyle, tint } from "@/lib/covers";
 
 export const metadata: Metadata = {
   title: "Topics",
-  description: "Browse OffSyllabus case studies by topic.",
+  description: "OffSyllabus stories by topic: business, technology, economics, science and culture.",
   alternates: { canonical: "/topics" },
 };
 
